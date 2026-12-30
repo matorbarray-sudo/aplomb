@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>Contact garage auto</title>
+<meta name="description" content="Contact garage auto">
+<meta property="og:title" content="Contact garage auto">
+<meta property="og:type" content="website">
+<meta property="og:image" content="partage.jpg">
+<meta property="og:locale" content="fr_FR">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="style.css">
+<style>
+:root{--titre:"Racing Sans One";--corps:Barlow;--ink:#101a2c;--fond:#8fd0ff;--papier:#fff;--accent:#ff4a1c;--surAccent:#101a2c;--bande:#101a2c;--surBande:#fff;--clair:#fff;--ray:8px}
+body{font-size:18px}h2{font-size:clamp(42px,6.2vw,88px);line-height:.95}h3{font-size:30px}
+.enseigne,.enseigneBas{font-size:27vw}.enseigne{color:#fff;top:36vh}.enseigneBas{color:#fff}
+.damier{height:34px;background:conic-gradient(#fff 25%,var(--ink) 0 50%,#fff 0 75%,var(--ink) 0) 0 0/34px 34px;position:relative;z-index:3}
+@media(max-width:760px){.enseigne{font-size:25.5vw}}
+</style></head><body id="haut">
+<canvas id="scene" aria-hidden="true"></canvas>
+<nav><a class="logo" href="#haut">Contact</a><a href="#bruit">Quel bruit ?</a><a href="#infos">Horaires</a><a class="btn trait" href="#rdv">Rendez-vous</a></nav>
+<main>
+<section class="scene"><h1 class="enseigne">Contact</h1><div class="vue"><div class="txt bas"><p class="accroche">Le garage qui écoute la voiture avant d'ouvrir le capot.</p><div class="actions"><button class="plein" id="cle" aria-pressed="false">Mettre le contact</button><a class="btn trait" href="#bruit">Elle fait un bruit</a></div></div></div></section>
+<section class="scene"><div class="vue"><div class="txt bas"><h2>On la monte, vous regardez.</h2><p>Le dessous dit tout : fuites, silentblocs, rouille. On vous le montre pont levé, lampe à la main.</p></div></div></section>
+<section class="scene"><div class="vue"><div class="txt bas"><h2>Quatre roues, vingt minutes.</h2><p>Permutation, équilibrage, serrage à la clé dynamométrique. On note le couple sur la facture.</p></div></div></section>
+<section class="scene"><div class="vue"><div class="txt bas"><h2>Rien de caché.</h2><p>Carrosserie, moteur, train : chaque pièce changée vous est rendue dans un carton, si vous la voulez.</p></div></div></section>
+<section class="scene dernier" id="bruit"><div class="vue"><div class="txt panneau droite milieu"><h2>Elle fait quel bruit ?</h2><div class="choix" id="bruits"></div><div style="display:grid;gap:8px"><b id="bT"></b><p id="bP"></p><div class="gros" id="bE" style="font-size:38px"></div></div><fieldset><legend>Sa couleur</legend><div class="choix rond" id="couleurs"></div></fieldset><a class="btn plein" href="#rdv">Faire vérifier</a><small><span class="fictif">Garage fictif. </span>Un bruit ne suffit jamais à établir un diagnostic.</small></div></div></section>
+</main><div class="damier" aria-hidden="true"></div>
+<script src="../three.min.js"></script><script src="entreprise.js"></script><script src="moteur.js"></script>
+<script>
+{
+basDePage({nom:'Contact',titre:'On lui trouve une place.',intro:'Devis avant chaque réparation, pièces d\'origine ou de réemploi au choix. Un vélo est prêté pendant l\'attente.',mode:'cartes',bouton:'Déposer la voiture',fermes:[0,6],heures:['8 h 00','9 h 30','13 h 30','15 h 00'],
+ presta:[['Vidange','Huile, filtre, niveaux et contrôle en vingt points.','89 €'],['Freins','Plaquettes avant posées, disques mesurés devant vous.','145 €'],['Pneus','Montage et équilibrage, par pneu, hors fourniture.','18 €'],['Avant contrôle','On vérifie tout ce que le contrôle technique regarde.','49 €']],
+ infos:'À l\'atelier',faq:[['Puis-je apporter mes pièces ?','Oui, si elles sont neuves et correspondent au modèle. La garantie porte alors sur la pose seulement.'],['Un voyant rouge s\'allume, je roule ?','Non. Arrêtez-vous dès que c\'est possible sans danger, coupez le moteur et appelez un dépanneur.'],['Vous prenez les électriques ?','Pour les freins, les pneus et les suspensions. Pas pour la batterie de traction.']],
+ horaires:[['Lundi au vendredi','8 h – 18 h 30',[1,2,3,4,5]],['Samedi et dimanche','Fermé',[0,6]]]});
+const BR=[['Ça grince','Au freinage, souvent des plaquettes usées. Ne tardez pas : après, c\'est le disque.','Dès 145 €'],['Ça claque','Dans les virages, on regarde d\'abord les cardans et les rotules.','Dès 180 €'],['Ça fume','Blanche et épaisse, bleue ou noire : la couleur oriente la recherche. Coupez le moteur.','Diagnostic 49 €'],['Ça tremble','Au volant, à vitesse stable : souvent une roue à rééquilibrer.','36 € les deux']],CO=['#ff4a1c','#ffd02e','#f5f2ea','#1f8f6b','#2f55e0'];let bruit=0,coul=0;
+const br=i=>{bruit=i;$('#bT').textContent=BR[i][0]+' ?';$('#bP').textContent=BR[i][1];$('#bE').textContent=BR[i][2]};$('#bruits').innerHTML=radios('b',BR,q=>`<span>${q[0]}</span>`);const joue=()=>{if(bruit==0)Son.note(2300,2900,.7,.07,'sawtooth');if(bruit==1)for(let i=0;i<4;i++)setTimeout(()=>Son.bruit(700,.07,.7,2),i*170);if(bruit==2)Son.bruit(1500,1.3,.25,.5);if(bruit==3)for(let i=0;i<9;i++)setTimeout(()=>Son.note(70,48,.09,.4),i*85)};$('#bruits').onchange=e=>{br(+e.target.value);joue()};br(0);
+$('#couleurs').innerHTML=CO.map((q,i)=>`<label><input type="radio" name="o" id="o${i}" value="${i}" aria-label="Couleur ${i+1}" ${i?'':'checked'}><i style="background:${q}"></i></label>`).join('');$('#couleurs').onchange=e=>coul=+e.target.value;
+let marche=false;$('#cle').onclick=()=>{marche=!marche;$('#cle').textContent=marche?'Couper le moteur':'Mettre le contact';$('#cle').setAttribute('aria-pressed',marche);if(marche)for(let i=0;i<5;i++)setTimeout(()=>Son.note(95,60,.09,.3,'sawtooth'),i*105)};
+const CI='#8fd0ff',JA='#ffd02e',A=Scene3D({env:'#7d8a96',reflet:'#8ab',oeil:[0,1.7,9.6],sol:-1.62,ombre:5,base:{pont:0,roues:0,ex:0,panne:0,roule:0},poses:[
+ [0,0,{x:.9,y:-1.62,e:1.12,ry:-.55,fond:CI,m:{x:0,y:-.75,e:.62}}],[0,1,{x:.9,y:-1.62,e:1.12,ry:-.55,fond:CI,m:{x:0,y:-.75,e:.62}}],
+ [1,0,{x:1.4,y:-1.62,e:.9,ry:-.5,pont:.1,fond:JA,m:{x:0,y:-.7,e:.52}}],[1,1,{x:1.4,y:-1.62,e:.9,ry:-.9,rx:-.06,pont:1,fond:JA,m:{x:0,y:-.7,e:.52}}],
+ [2,0,{x:1.4,y:-1.62,e:.9,ry:-.35,pont:.8,fond:'#ff9d7a',m:{x:0,y:-.7,e:.5}}],[2,1,{x:1.4,y:-1.62,e:.9,ry:-.55,pont:.8,roues:1,fond:'#ff9d7a',m:{x:0,y:-.7,e:.46}}],
+ [3,0,{x:1.3,y:-1.62,e:.82,ry:-.6,pont:.35,roues:.6,ex:.1,cl:1,fond:'#101a2c',m:{x:0,y:-.7,e:.46}}],[3,1,{x:1.3,y:-1.62,e:.82,ry:-.95,pont:.35,roues:1,ex:1,cl:1,fond:'#101a2c',m:{x:0,y:-.75,e:.46}}],
+ [4,0,{x:-1.65,y:-1.62,e:.98,ry:.6,panne:1,fond:CI,m:{x:0,y:.55,e:.48}}]]});
+const {T,S,P,cur:c}=A,peint=A.mat(CO[0],{clearcoat:1,clearcoatRoughness:.08,roughness:.35,envMapIntensity:.8}),noir=A.mat('#16181d',{roughness:.7}),chr=A.mat('#eef1f4',{metalness:.95,roughness:.15,envMapIntensity:1.1}),vitre=A.mat('#16324a',{roughness:.06,clearcoat:1,envMapIntensity:1}),gris=A.mat('#8e98a3',{metalness:.6,roughness:.4}),creme=A.mat('#fff4e0',{clearcoat:.6});
+const ext=(pts,l,bi,m,par,z=0,lisse=true)=>{const s=new T.Shape();if(lisse){const cu=new T.CatmullRomCurve3(pts.map(p=>new T.Vector3(p[0],p[1],0)),true,'catmullrom',.35).getPoints(120);s.setFromPoints(cu.map(p=>new T.Vector2(p.x,p.y)))}else s.setFromPoints(pts.map(p=>new T.Vector2(...p)));const g=new T.ExtrudeGeometry(s,{depth:l-2*bi,bevelEnabled:bi>0,bevelSize:bi,bevelThickness:bi,bevelSegments:6,curveSegments:24});g.translate(0,0,-(l-2*bi)/2);return A.mesh(g,m,par,0,0,z)};
+const auto=A.groupe(),caisse=A.groupe(auto),bas=A.groupe(auto),mot=A.groupe(auto);
+/* bas de caisse avec passages de roue */
+{const s=new T.Shape();s.moveTo(-1.72,.42);s.quadraticCurveTo(-1.86,.75,-1.68,.98);s.quadraticCurveTo(-1.2,1.1,-.7,1.12);s.lineTo(.75,1.12);s.quadraticCurveTo(1.5,1.06,1.72,.9);s.quadraticCurveTo(1.86,.66,1.74,.42);s.lineTo(1.6,.4);s.absarc(1.13,.4,.45,0,Math.PI,false);s.lineTo(-.68,.4);s.absarc(-1.13,.4,.45,0,Math.PI,false);s.closePath();const g=new T.ExtrudeGeometry(s,{depth:1.3,bevelEnabled:true,bevelSize:.09,bevelThickness:.12,bevelSegments:7,curveSegments:28});g.translate(0,0,-.65);A.mesh(g,peint,caisse)}
+ext([[-1.28,1.1],[-1.05,1.56],[-.75,1.78],[.1,1.82],[.42,1.68],[.86,1.12],[.3,1.06],[-.7,1.06]],1.34,.12,vitre,caisse);
+ext([[-1.08,1.63],[-.78,1.86],[-.2,1.93],[.18,1.87],[.4,1.72],[.1,1.78],[-.7,1.76]],1.42,.05,peint,caisse);
+[1,-1].forEach(z=>{[[-.28,1.45,.09,.78,0],[.66,1.42,.07,.8,.66],[-1.14,1.4,.1,.7,-.42]].forEach(q=>{const b=A.mesh(A.boite(q[2],q[3],.05,.02),peint,caisse,q[0],q[1],z*.665);b.rotation.z=q[4]});
+ A.mesh(A.boite(3.1,.05,.03,.012),chr,caisse,0,.86,z*.775);A.mesh(A.boite(.2,.05,.05,.02),chr,caisse,-.12,.98,z*.79);A.mesh(new T.BoxGeometry(.012,.62,.01),noir,caisse,-.32,.78,z*.772);A.mesh(new T.BoxGeometry(.012,.5,.01),noir,caisse,.62,.84,z*.772);
+ const r=A.mesh(A.boite(.12,.16,.2,.05),peint,caisse,.62,1.22,z*.86)});
+const phare=A.mat('#fffbe0',{emissive:'#ffe9a0',emissiveIntensity:0,roughness:.1,clearcoat:1}),feu=A.mat('#d11a1a',{clearcoat:1});
+[1,-1].forEach(z=>{const a=A.mesh(new T.SphereGeometry(.2,28,18),phare,caisse,1.7,.82,z*.5);a.scale.x=.5;A.mesh(new T.TorusGeometry(.2,.03,12,36).rotateY(Math.PI/2),chr,caisse,1.73,.82,z*.5);const f=A.mesh(new T.SphereGeometry(.11,20,14),feu,caisse,-1.8,.8,z*.52);f.scale.x=.4});
+A.mesh(A.boite(.1,.13,1.62,.05),chr,caisse,1.86,.5,0);A.mesh(A.boite(.1,.13,1.62,.05),chr,caisse,-1.87,.5,0);for(let i=0;i<4;i++)A.mesh(A.boite(.03,.025,.56,.01),chr,caisse,1.85,.68+i*.06,0);
+[1,-1].forEach(z=>ext([[-1.0,1.925],[.2,1.925]].flatMap((q,i,t)=>i?[[.2,1.94],[-.78,1.9]]:[[-.78,1.87],[.2,1.9]]),.14,0,creme,caisse,z*.2,false));
+/* châssis et moteur */
+A.mesh(A.boite(3.1,.1,1,.04),gris,bas,0,.34,0);[-1.13,1.13].forEach(x=>A.mesh(new T.CylinderGeometry(.06,.06,1.5,16).rotateX(Math.PI/2),gris,bas,x,.4,0));A.mesh(A.tuyau([[1,.22,.3],[-.4,.22,.3],[-.4,.22,.1],[-1.95,.22,.1]],.045,.12,80),chr,bas);A.mesh(new T.CylinderGeometry(.13,.13,.6,24).rotateZ(Math.PI/2),gris,bas,-1.1,.22,.1);
+A.mesh(A.boite(.62,.5,.7,.05),gris,mot,1.12,.68,0);A.mesh(A.boite(.5,.16,.56,.05),A.mat('#ff4a1c'),mot,1.12,1,0);for(let i=0;i<4;i++)A.mesh(new T.CylinderGeometry(.045,.045,.12,12),chr,mot,1.12,1.12,-.2+i*.133);const ven=A.groupe(mot,1.5,.7,0);for(let i=0;i<5;i++){const b=A.mesh(A.boite(.03,.24,.09,.01),noir,ven);b.geometry=b.geometry.clone().translate(0,.12,0);b.rotation.x=i*1.2566}[[.12,.2],[-.16,.13]].forEach(q=>A.mesh(new T.CylinderGeometry(q[1],q[1],.05,28).rotateZ(Math.PI/2),chr,mot,1.46,.62+q[0],.2));
+const roues=[[1.13,1],[1.13,-1],[-1.13,1],[-1.13,-1]].map(([x,z])=>{const g=A.groupe(auto),t=A.groupe(g);A.mesh(new T.TorusGeometry(.29,.115,20,48),noir,t);A.mesh(new T.CylinderGeometry(.29,.29,.16,40).rotateX(Math.PI/2),noir,t);A.mesh(new T.CylinderGeometry(.22,.24,.1,40).rotateX(Math.PI/2),creme,t,0,0,z*.07);const j=A.mesh(new T.SphereGeometry(.12,24,14),chr,t,0,0,z*.1);j.scale.z=.5;const b=[];for(let i=0;i<5;i++)b.push(A.mesh(new T.CylinderGeometry(.022,.022,.05,6).rotateX(Math.PI/2),chr,t,Math.cos(i*1.257)*.165,Math.sin(i*1.257)*.165,z*.13));g.userData={x,z,t,b};return g});
+/* pont élévateur */
+const pont=A.groupe(),jaune=A.mat('#0b63d8',{roughness:.4});[1,-1].forEach(z=>{A.mesh(A.boite(.26,3.3,.26,.04),jaune,pont,0,1.65,z*1.5);A.mesh(A.boite(.9,.06,.6,.02),jaune,pont,0,.03,z*1.5)});const bras=A.groupe(pont);[1,-1].forEach(z=>{A.mesh(A.boite(.36,.4,.34,.05),gris,bras,0,.1,z*1.5);[1,-1].forEach(x=>{const b=A.mesh(A.boite(1.15,.09,.12,.03),gris,bras,x*.42,.06,z*1.02);b.rotation.y=x*z*.95;A.mesh(new T.CylinderGeometry(.09,.09,.1,20),noir,bras,x*.76,.13,z*.58)})});
+const fumee=A.particules(120,undefined,new T.MeshBasicMaterial({color:'#fff',transparent:true,opacity:.55,depthWrite:false})),etin=A.particules(60),v=new T.Vector3,co=new T.Color(CO[0]);
+let tourne=0,vt=0,ang=0,on=0;const sur=e=>{if(A.d.pos>.4&&A.d.pos<3.6)return false;const p=A.plan(e);return Math.abs(p.x-c.x)<2.1*c.e&&p.y>c.y-.1&&p.y<c.y+2.2*c.e};A.prise(sur,(e,dx)=>{tourne+=dx*.009;vt=dx*.4},()=>{});addEventListener('pointermove',e=>{if(e.pointerType=='mouse')document.body.classList.toggle('main',!A.horsUI(e)&&scrollY<A.d.limite&&sur(e))});
+A.lancer((dt,s)=>{const b=calme?0:1;if(A.d.pos>.4&&A.d.pos<3.6)tourne=lerp(tourne-Math.round(tourne/6.283)*6.283,0,.08);P.rotation.y+=tourne+A.souris.x*.12;
+ on=lerp(on,marche&&A.d.pos<1?1:0,.1);const pa=c.panne>.9?1:0,trem=on*.011+(pa&&bruit==3?.035:0)+(pa&&bruit==1?(Math.sin(s*9)>.93?.09:0):0);
+ auto.position.set(0,c.pont*1.25+Math.abs(Math.sin(s*38))*trem*b,0);auto.rotation.z=Math.sin(s*31)*trem*.35*b;pont.visible=c.pont>.02;pont.scale.y=borne(c.pont*8,.02);bras.position.y=.16+c.pont*1.25;
+ caisse.position.y=c.ex*1.15;mot.position.set(c.ex*.75,c.ex*.35,0);ang+=(on*0+(pa?(bruit==3?14:bruit==0?3:6):0)+c.roues*1.2)*dt*b;
+ roues.forEach((r,i)=>{const u=r.userData;r.position.set(u.x,.4,u.z*(.72+c.roues*(.55+(i%2)*.1)));u.t.rotation.z=-ang;u.b.forEach((q,k)=>q.position.z=u.z*(.13+borne(c.roues*2.2-k*.2)*.32))});ven.rotation.x+=dt*(3+on*30)*b;
+ peint.color.lerp(co.set(CO[coul]),.12);phare.emissiveIntensity=on*2.2;
+ const jet=(x,y,z,f,...a)=>{v.set(x,y,z);auto.localToWorld(v);f.jet(v.toArray(),...a)};
+ if(!calme){if(on>.4&&Math.random()<.35)jet(-2,.22,.1,fumee,[-.7*Math.cos(P.rotation.y),.35,.7*Math.sin(P.rotation.y)],1.4,.05,-.2,'#fff',2);if(pa&&bruit==2&&Math.random()<.7)jet(1.1+alea(-.3,.3),1.12,alea(-.4,.4),fumee,[alea(-.2,.2),alea(.8,1.4),0],1.5,.09,-.2,'#fff',2);if(pa&&bruit==0&&Math.random()<.6)jet(1.13,.1,.8,etin,[alea(-2,-.4),alea(.6,2),alea(-.4,.6)],.5,.016,7,'#fff2a0')}
+ Son.fond('moteur',on>.5?.16+.03*Math.sin(s*40):0,52+Math.sin(s*3)*2,'sawtooth');fumee.pas(calme?0:dt);etin.pas(calme?0:dt);A.sol.position.y=c.y;A.jour.target.position.set(c.x,-.5,0);A.jour.position.set(c.x-3,8,5)});
+}
+</script></body></html>

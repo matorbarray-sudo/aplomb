@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>Zéro Fuite plomberie</title>
+<meta name="description" content="Zéro Fuite plomberie">
+<meta property="og:title" content="Zéro Fuite plomberie">
+<meta property="og:type" content="website">
+<meta property="og:image" content="partage.jpg">
+<meta property="og:locale" content="fr_FR">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="style.css">
+<style>
+:root{--titre:Bungee;--corps:Rubik;--ink:#0a2540;--fond:#ffd21f;--papier:#fff;--accent:#0a2540;--surAccent:#fff;--bande:#0077d9;--surBande:#fff;--clair:#fff;--ray:12px}
+h2{font-size:clamp(32px,4.4vw,62px);line-height:1}.lignes h3{font-size:clamp(20px,2.2vw,30px)}nav .logo{font-size:22px}
+.enseigne,.enseigneBas{font-size:14.6vw}.enseigne{color:#fff;top:26vh}.enseigneBas{color:#fff}
+#debit{font-size:clamp(20px,2vw,28px)}@media(max-width:760px){.enseigne{top:17svh}}
+</style></head><body id="haut">
+<canvas id="scene" aria-hidden="true"></canvas>
+<nav><a class="logo" href="#haut">Zéro Fuite</a><a href="#urgence">Que faire ?</a><a href="#infos">Horaires</a><a class="btn trait" href="#rdv">Intervention</a></nav>
+<main>
+<section class="scene"><h1 class="enseigne">Zéro Fuite</h1><div class="vue"><div class="txt bas"><p class="accroche">Vite, la vanne rouge ! Tournez-la pour couper l'eau.</p><div id="debit" class="gros" role="status"></div><div class="actions"><button class="plein" id="vanne">Fermer la vanne</button><a class="btn trait" href="#rdv">Appeler un plombier</a></div></div></div></section>
+<section class="scene"><div class="vue"><div class="txt bas"><h2>On suit l'eau, pas la tache.</h2><p>L'auréole au plafond est rarement sous la fuite. On remonte le tuyau jusqu'au vrai départ avant d'ouvrir un mur.</p></div></div></section>
+<section class="scene"><div class="vue"><div class="txt bas"><h2>La bague était dans le siphon.</h2><p>Presque tout ce qui tombe dans un lavabo s'arrête dans ce coude. N'ouvrez plus l'eau, on la récupère.</p></div></div></section>
+<section class="scene"><div class="vue"><div class="txt bas"><h2>Et le bain est chaud.</h2><p>On remet en eau, on vérifie la pression et on nettoie derrière nous. Le canard reste chez vous.</p></div></div></section>
+<section class="scene dernier" id="urgence"><div class="vue"><div class="txt panneau droite milieu"><h2>Que se passe-t-il ?</h2><div class="choix" id="cas"></div><div style="display:grid;gap:10px"><b id="casT"></b><p id="casP"></p><div class="gros" id="casE" style="font-size:30px"></div></div><a class="btn plein" href="#rdv">Demander une intervention</a><small class="fictif">Entreprise fictive, prix d'exemple.</small></div></div></section>
+</main>
+<script src="../three.min.js"></script><script src="entreprise.js"></script><script src="moteur.js"></script>
+<script>
+{
+basDePage({nom:'Zéro Fuite',titre:'Un plombier, une heure, un prix.',intro:'Le prix est annoncé avant de sortir la clé. S\'il change, c\'est vous qui décidez de continuer.',mode:'lignes',bouton:'Demander ce créneau',fermes:[0],heures:['8 h – 10 h','10 h – 12 h','14 h – 16 h','16 h – 18 h'],
+ presta:[['Fuite','Recherche, réparation, remise en eau.','dès 95 €'],['Débouchage','Lavabo, douche ou évier, au furet, sans produit chimique.','89 €'],['Chauffe-eau','Entretien, groupe de sécurité ou remplacement.','dès 120 €'],['Salle de bains','Visite, plan et devis détaillé avant travaux.','Devis gratuit']],
+ infos:'Avant qu\'on arrive',faq:[['Où est mon arrivée d\'eau ?','Souvent sous l\'évier, dans les toilettes ou près du compteur. Tournez dans le sens des aiguilles d\'une montre pour fermer.'],['L\'eau coule près d\'une prise, que faire ?','Ne touchez à rien de mouillé. Coupez le courant au tableau si vous pouvez l\'atteindre au sec, puis l\'eau.'],['Le déplacement est-il compté ?','Il est compris dans le prix annoncé.']],
+ horaires:[['Lundi au vendredi','8 h – 19 h',[1,2,3,4,5]],['Samedi','9 h – 17 h',[6]],['Dimanche','Fermé',[0]]]});
+const CAS=[['Ça fuit','Coupez l\'arrivée d\'eau, puis ouvrez un robinet bas pour vider le tuyau.','Dès 95 €'],['C\'est bouché','Pas de soude : elle attaque les joints. Une ventouse, puis nous.','89 €'],['Pas d\'eau chaude','Vérifiez d\'abord le disjoncteur du chauffe-eau. S\'il saute encore, laissez-le coupé.','Dès 120 €'],['J\'ai perdu une bague','Fermez le robinet et n\'utilisez plus le lavabo. Le siphon la garde.','70 €']];
+const cas=i=>{$('#casT').textContent=CAS[i][0]+', en attendant :';$('#casP').textContent=CAS[i][1];$('#casE').textContent=CAS[i][2]};$('#cas').innerHTML=radios('c',CAS,q=>`<span>${q[0]}</span>`);$('#cas').onchange=e=>cas(+e.target.value);cas(0);
+const J='#ffd21f',B='#4cc3ff',A=Scene3D({env:'#8e979f',reflet:'#c9a',oeil:[0,3,9.3],ombre:5,base:{pan:0,bague:0,eau:0},poses:[
+ [0,0,{x:1.1,y:-.55,e:1.12,fond:J,m:{x:0,y:.25,e:.66}}],[0,1,{x:1.1,y:-.55,e:1.12,fond:J,m:{x:0,y:.25,e:.66}}],
+ [1,0,{x:1.3,y:.5,e:.8,ry:-.5,pan:4.4,fond:'#ffb8a0',m:{x:0,y:.9,e:.55}}],[1,1,{x:1.3,y:.5,e:.8,ry:-.3,pan:6.2,fond:'#ffb8a0',m:{x:0,y:.9,e:.55}}],
+ [2,0,{x:1.7,y:-.55,e:.92,pan:10.9,fond:'#ff5b45',cl:1,m:{x:0,y:.35,e:.6}}],[2,1,{x:1.7,y:-.55,e:.92,pan:10.9,bague:1,cl:1,fond:'#ff5b45',m:{x:0,y:.35,e:.6}}],
+ [3,0,{x:1.7,y:-.35,e:1,pan:17.8,fond:B,m:{x:-.25,y:.6,e:.5}}],[3,1,{x:1.7,y:-.35,e:1,pan:17.8,eau:1,fond:B,m:{x:-.25,y:.6,e:.5}}],
+ [4,0,{x:-1.7,y:-.35,e:.95,pan:17.8,eau:1,fond:J,m:{x:0,y:1.15,e:.48}}]]});
+const {T,S,P,cur:c}=A,cu=A.mat('#d9753f',{metalness:.85,roughness:.28,envMapIntensity:1}),chr=A.mat('#eef2f5',{metalness:.95,roughness:.14,envMapIntensity:1}),lai=A.mat('#e6b04a',{metalness:.85,roughness:.3,envMapIntensity:1}),rouge=A.mat('#e3241b',{clearcoat:1,roughness:.3}),blanc=A.mat('#fff',{clearcoat:1,roughness:.2}),eau=A.mat('#1c9bf0',{roughness:.08,transparent:true,opacity:.82,clearcoat:1});
+const M=A.groupe(),cy=(a,b,h,m,x,y,z,ax,par=M,n=32)=>{const g=new T.CylinderGeometry(a,b,h,n);if(ax=='x')g.rotateZ(Math.PI/2);if(ax=='z')g.rotateX(Math.PI/2);return A.mesh(g,m,par,x,y,z)};
+/* le tuyau qui relie les trois postes */
+A.mesh(A.tuyau([[-9,0,0],[2.4,0,0],[2.4,-1.5,0],[4,-1.5,0],[4,1,0],[6,1,0],[6,-1,0],[7.6,-1,0],[7.6,2.6,0],[10,2.6,0],[10,1.5,0]],.19,.42,500),cu,M);
+A.mesh(A.tuyau([[13.4,-.2,-.01],[15,-.2,-.01],[15,2.3,0],[17.3,2.3,0]],.19,.42,200),cu,M);
+[[-3.4,0,'x'],[2.4,-.8,'y'],[4,-.2,'y'],[5,1,'x'],[6,0,'y'],[7.6,.8,'y'],[8.8,2.6,'x'],[14.2,-.2,'x'],[15,1,'y']].forEach(([x,y,a])=>{cy(.27,.27,.3,lai,x,y,0,a,M,6)});
+/* poste 1 : vanne, raccord qui fuit, manomètre */
+cy(.3,.3,.7,lai,-1.25,0,0,'x');cy(.13,.16,.75,lai,-1.25,.42,0,'y');
+const roue=A.groupe(M,-1.25,.88,0);roue.rotation.x=1.05;A.mesh(new T.TorusGeometry(.62,.1,16,48).rotateX(Math.PI/2),rouge,roue);cy(.17,.17,.16,rouge,0,0,0,'y',roue);for(let i=0;i<3;i++){const b=A.mesh(new T.CylinderGeometry(.055,.055,1.2,12).rotateZ(Math.PI/2),rouge,roue);b.rotation.y=i*Math.PI/3}cy(.07,.07,.05,lai,0,.1,0,'y',roue);
+cy(.34,.34,.26,lai,.55,0,0,'x',M,6);cy(.3,.3,.5,cu,.55,0,0,'x');cy(.34,.34,.26,lai,.95,0,0,'x',M,6);
+cy(.07,.07,.5,lai,1.75,.35,0,'y');cy(.46,.46,.2,lai,1.75,.95,0,'z');cy(.4,.4,.02,blanc,1.75,.95,.11,'z');for(let i=0;i<9;i++){const a=Math.PI*1.25-i/8*Math.PI*1.5,t=A.mesh(new T.BoxGeometry(.08,.02,.01),A.mat(i>5?'#e3241b':'#0a2540'),M,1.75+Math.cos(a)*.32,.95+Math.sin(a)*.32,.125);t.rotation.z=a}
+const aig=A.groupe(M,1.75,.95,.135);A.mesh(new T.BoxGeometry(.3,.03,.01),rouge,aig,.12,0,0);cy(.045,.045,.03,A.mat('#0a2540'),0,0,0,'z',aig);
+/* poste 2 : lavabo coupé et siphon de verre */
+const verre=A.mat('#dff4ff',{transparent:true,opacity:.28,roughness:.05,clearcoat:1,side:T.DoubleSide,depthWrite:false}),sPts=[[10,1.5,0],[10,-1.35,0],[11.7,-1.35,0],[11.7,-.2,0],[13.4,-.2,0]];
+const gv=A.mesh(A.tuyau(sPts,.34,.8,260),verre,M);gv.castShadow=false;gv.renderOrder=3;const ge=A.mesh(A.tuyau([[10,-.3,0],[10,-1.35,0],[11.7,-1.35,0],[11.7,-.28,0]],.29,.8,200),A.mat('#1c9bf0',{transparent:true,opacity:.5,roughness:.1,depthWrite:false}),M);ge.castShadow=false;ge.renderOrder=2;
+[[10,1.35,'y'],[13.2,-.2,'x'],[11.7,-.45,'y'],[10,-.1,'y']].forEach(q=>cy(.42,.42,.26,chr,q[0],q[1],0,q[2],M,q[2]=='x'?6:40));
+A.mesh(new T.LatheGeometry([[.36,0],[.5,.05],[1.3,.45],[1.55,.95],[1.75,1],[1.75,1.08],[1.5,1.08],[1.2,.55],[.36,.12]].map(q=>new T.Vector2(...q)),64),blanc,M,10,1.5,0);blanc.side=T.DoubleSide;
+const bague=A.groupe(M);A.mesh(new T.TorusGeometry(.17,.035,14,40),A.mat('#ffcf3f',{metalness:.9,roughness:.2,envMapIntensity:1.2}),bague);{const p=A.mesh(new T.OctahedronGeometry(.1),A.mat('#fff',{metalness:.2,roughness:0,envMapIntensity:2}),bague,0,.25,0)}
+const chemin=new T.CatmullRomCurve3([[10.85,-1.42,0],[10.3,-1.2,0],[10,-.6,0],[10,1.2,0],[10,2.4,0],[10.3,2.95,.7]].map(q=>new T.Vector3(...q)));
+/* poste 3 : robinet, baignoire, canard */
+const X=18;cy(.26,.26,.34,chr,17.3,2.3,0,'x');A.mesh(A.tuyau([[17.3,2.3,0],[18.1,2.3,0],[18.1,1.75,0]],.15,.3,80),chr,M);cy(.2,.2,.14,chr,18.1,1.72,0,'y');cy(.06,.06,.4,chr,17.65,2.6,0,'y');A.mesh(new T.SphereGeometry(.13,20,14),rouge,M,17.65,2.85,0);
+const bg=new T.LatheGeometry([[0,-1.05],[.8,-1.05],[1.15,-.9],[1.36,-.4],[1.45,.35],[1.56,.42],[1.6,.36],[1.68,.42],[1.58,.52],[1.42,.46],[1.32,.35],[1.24,-.35],[1.05,-.78],[.7,-.92],[0,-.92]].map(q=>new T.Vector2(...q)),80);bg.scale(1.35,1,.8);A.mesh(bg,A.mat('#fff',{clearcoat:1,roughness:.18,side:T.DoubleSide}),M,X+.2,-.3,0);
+[[-1,.5],[1,.5],[-1,-.5],[1,-.5]].forEach(q=>A.mesh(new T.SphereGeometry(.17,20,14),lai,M,X+.2+q[0]*1.05,-1.42,q[1]*.9));
+const surf=A.mesh(new T.CircleGeometry(1.36,64).rotateX(-Math.PI/2).scale(1.35,1,.8),eau,M,X+.2,0,0);surf.castShadow=false;const jet=cy(.075,.1,1,eau,18.1,0,0,'y');jet.castShadow=false;
+const canard=A.groupe(M);{const j=A.mat('#ffcb05',{clearcoat:.8,roughness:.3}),o=A.mat('#ff6b1a',{roughness:.4}),n=A.mat('#111',{roughness:.1});const b=A.mesh(new T.SphereGeometry(.42,32,20),j,canard,0,.14,0);b.scale.set(1.15,.74,.9);A.mesh(new T.SphereGeometry(.28,32,20),j,canard,.28,.58,0);const q=A.mesh(new T.ConeGeometry(.17,.36,20),j,canard,-.48,.32,0);q.rotation.z=.95;const k=A.mesh(new T.SphereGeometry(.12,20,12),o,canard,.56,.54,0);k.scale.set(1.2,.42,1.1);[1,-1].forEach(s=>{A.mesh(new T.SphereGeometry(.042,14,10),n,canard,.46,.66,s*.14);const w=A.mesh(new T.SphereGeometry(.24,20,14),j,canard,-.08,.2,s*.34);w.scale.set(1.1,.6,.4);w.rotation.z=.25})}
+const F=A.particules(420,new T.IcosahedronGeometry(1,1),new T.MeshPhysicalMaterial({color:'#fff',roughness:.1,envMapIntensity:.8})),v=new T.Vector3;
+let ouv=1,ang=0,but=1,texte='';const bouton=()=>{const t=ouv<.03?'La fuite est arrêtée. Bien joué.':'Fuite : '+Math.max(1,Math.round(ouv*18))+' litres par minute';if(t!=texte)$('#debit').textContent=texte=t;$('#vanne').textContent=but>.5?'Fermer la vanne':'Rouvrir la vanne'};
+$('#vanne').onclick=()=>{but=but>.5?0:1};
+const surVanne=e=>{if(A.d.pos>.3)return false;const p=A.plan(e);roue.getWorldPosition(v);return Math.hypot(p.x-v.x,p.y-v.y)<1.05*c.e};let main=false;
+A.prise(e=>main=surVanne(e),(e,dx,dy)=>{roue.getWorldPosition(v);const p=A.plan(e),s=p.y>v.y?1:-1;but=ouv=borne(ouv-(dx*s-dy*(p.x>v.x?-1:1))*.0035)},()=>{main=false;if(but<.08)but=0});
+addEventListener('pointermove',e=>{if(e.pointerType=='mouse')document.body.classList.toggle('main',!A.horsUI(e)&&surVanne(e))});
+A.lancer((dt,s)=>{const b=calme?0:1;if(!main)ouv=lerp(ouv,but,calme?1:1-Math.exp(-dt*4));bouton();M.position.x=-c.pan;P.rotation.y+=A.souris.x*.06;
+ roue.rotation.y=(1-ouv)*-9;const pr=ouv*(1+.06*Math.sin(s*23)*b);aig.rotation.z=Math.PI*1.25-pr*Math.PI*1.35;
+ M.updateWorldMatrix(true,true);const ici=(x,y,z)=>M.localToWorld(v.set(x,y,z)).toArray();
+ if(!calme&&A.d.pos<.8)for(let i=0;i<ouv*9;i++){const a=alea(-.9,.9);F.jet(ici(.75,.3,0),[Math.sin(a)*2.6*(.4+ouv),alea(2.6,4.6)*(.35+.65*ouv),Math.cos(a)*alea(.2,1.6)],1.5,alea(.014,.045)*c.e,8,Math.random()<.5?'#1c9bf0':'#8fd6ff')}
+ const q=doux(borne(c.bague));chemin.getPoint(q,bague.position);bague.rotation.set(.3+q*6*b,.6+s*.8*b*q,.4);bague.scale.setScalar(1+q*.7);
+ const n=lerp(-1.05,-.08,c.eau);surf.position.y=n;const larg=lerp(.72,1,borne(c.eau*1.4));surf.scale.set(larg,1,larg);surf.visible=c.pan>13;const coule=c.eau>.02&&c.eau<.985||c.pan>17&&c.eau<=.02;jet.visible=coule&&c.pan>14;const h=1.68-n;jet.scale.set(1+.08*Math.sin(s*30)*b,h,1);jet.position.y=n+h/2;
+ canard.position.set(X+.75+Math.sin(s*.5)*.12*b,n+.02+Math.sin(s*2.1)*.03*b,.18);canard.rotation.set(Math.sin(s*1.7)*.07*b,-.55+Math.sin(s*.4)*.3*b,Math.sin(s*2.3)*.06*b);
+ if(!calme&&jet.visible)for(let i=0;i<2;i++){const a=alea(0,7);F.jet(ici(18.1,n+.03,0),[Math.cos(a)*.7,alea(.6,1.5),Math.sin(a)*.6],.5,alea(.012,.03)*c.e,7,'#bfe8ff')}
+ Son.fond('eau',A.d.pos<.8?ouv*.5:jet.visible?.22:0,A.d.pos<.8?900+ouv*2600:1100);F.pas(calme?0:dt);A.jour.target.position.set(c.x,0,0);A.jour.position.set(c.x-4,7,6)});
+}
+</script></body></html>

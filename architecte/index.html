@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>Plein Sud architectes</title>
+<meta name="description" content="Plein Sud architectes">
+<meta property="og:title" content="Plein Sud architectes">
+<meta property="og:type" content="website">
+<meta property="og:image" content="partage.jpg">
+<meta property="og:locale" content="fr_FR">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="style.css">
+<style>
+:root{--titre:Jost;--graisse:600;--corps:Jost;--ink:#14235c;--fond:#fff;--papier:#fff;--accent:#ff5a1f;--surAccent:#14235c;--bande:#1b46d8;--surBande:#fff;--clair:#fff;--ray:0px}
+body{font-size:18px}h2{letter-spacing:-.035em;font-size:clamp(40px,5.8vw,84px);line-height:.95}.lignes h3{letter-spacing:-.02em}
+.panneau{box-shadow:none}.enseigne{font-size:20.5vw;letter-spacing:-.06em;color:var(--ink);top:27vh;text-align:left;padding-left:3vw}.enseigneBas{font-size:22vw;letter-spacing:-.06em}
+#soleil{width:min(420px,100%)}#heureS{font-size:clamp(40px,4.4vw,64px)}@media(max-width:760px){.enseigne{top:17svh}}
+</style></head><body id="haut">
+<canvas id="scene" aria-hidden="true"></canvas>
+<nav><a class="logo" href="#haut">Plein Sud</a><a href="#ombre">Le soleil</a><a href="#esquisse">Esquisser</a><a class="btn trait" href="#rdv">Rendez-vous</a></nav>
+<main>
+<section class="scene"><h1 class="enseigne">Plein Sud</h1><div class="vue"><div class="txt bas"><p class="accroche">Nous dessinons des maisons en partant de l'heure où vous prenez le café.</p><div class="actions"><a class="btn plein" href="#esquisse">Esquisser la mienne</a></div></div></div></section>
+<section class="scene"><div class="vue"><div class="txt bas"><h2>Un trait, c'est déjà un mur.</h2><p>Le plan vient après trois visites du terrain : une le matin, une à midi, une sous la pluie.</p></div></div></section>
+<section class="scene"><div class="vue"><div class="txt bas"><h2>Puis tout se lève.</h2><p>Chaque projet passe par une maquette blanche. Sans couleur ni décor, les erreurs n'ont nulle part où se cacher.</p></div></div></section>
+<section class="scene" id="ombre"><div class="vue"><div class="txt bas"><div class="gros" id="heureS"></div><h2>Déplacez le soleil.</h2><p>Un auvent de quatre-vingts centimètres arrête le soleil d'août et laisse entrer celui de janvier.</p><label for="soleil" style="font-weight:600">Heure de la journée</label><input type="range" id="soleil" min="600" max="2130" value="1000" step="5"></div></div></section>
+<section class="scene dernier" id="esquisse"><div class="vue"><div class="txt panneau droite milieu"><h2>Votre esquisse</h2>
+<fieldset><legend>Niveaux</legend><div class="choix" id="niv"></div></fieldset><fieldset><legend>Toit</legend><div class="choix" id="toits"></div></fieldset><fieldset><legend>Jardin</legend><div class="choix" id="jardins"></div></fieldset>
+<div><span class="gros" id="surf" style="font-size:40px"></span><p id="surfD"></p></div><a class="btn plein" href="#rdv">En parler autour d'un plan</a><small><span class="fictif">Agence fictive. </span>Esquisse indicative, sans valeur de projet.</small></div></div></section>
+</main>
+<script src="../three.min.js"></script><script src="entreprise.js"></script><script src="moteur.js"></script>
+<script>
+{
+basDePage({nom:'Plein Sud',titre:'Montrez-nous le terrain.',intro:'La première heure est offerte. Venez avec un plan cadastral, des photos et ce que vous n\'aimez pas chez vous.',mode:'lignes',bouton:'Réserver cette heure',fermes:[0,6],heures:['9 h 00','11 h 00','14 h 30','17 h 00'],
+ presta:[['Faisabilité','Règles d\'urbanisme, orientation, budget réaliste. Trois semaines.','1 200 €'],['Maison neuve','De l\'esquisse à la remise des clés, chantier compris.','dès 11 %'],['Extension','Agrandir sans perdre la lumière des pièces existantes.','dès 12 %'],['Conseil','Deux heures sur place pour décider quoi garder.','280 €']],
+ infos:'Avant de dessiner',faq:[['Faut-il un architecte pour construire ?','En France, il est obligatoire pour un particulier au-delà de 150 m² de surface de plancher, avec des cas particuliers. Nous vérifions pour vous.'],['Combien de temps dure un projet ?','Comptez souvent un an d\'études et d\'autorisations, puis un an de chantier.'],['Que veut dire un pourcentage ?','Les honoraires sont calculés sur le montant des travaux hors taxes.']],
+ horaires:[['Lundi au vendredi','9 h – 18 h 30',[1,2,3,4,5]],['Samedi et dimanche','Fermé',[0,6]]]});
+let niv=2,toit=0,jar=1;const NI=['Un','Deux','Trois'],TO=['Terrasse','Deux pentes'],JA=['Dégagé','Arboré'];
+$('#niv').innerHTML=radios('n',NI,q=>`<span>${q}</span>`,1);$('#toits').innerHTML=radios('t',TO,q=>`<span>${q}</span>`);$('#jardins').innerHTML=radios('r',JA,q=>`<span>${q}</span>`,1);
+const sf=()=>{const s=[74,132,176][niv-1];$('#surf').textContent=s+' m²';$('#surfD').textContent=(s>150?'Architecte obligatoire au-delà de 150 m². ':'')+(toit?'Combles sous la charpente.':'Toit accessible, vue dégagée.')};sf();
+$('#niv').onchange=e=>{niv=+e.target.value+1;sf()};$('#toits').onchange=e=>{toit=+e.target.value;sf()};$('#jardins').onchange=e=>jar=+e.target.value;
+let hs=1000;$('#soleil').value=600;$('#soleil').min=360;$('#soleil').max=1290;hs=600;$('#soleil').oninput=e=>{hs=+e.target.value;Son.note(300+Math.sin((hs-360)/930*Math.PI)*500,320+Math.sin((hs-360)/930*Math.PI)*500,.08,.05)};$('#niv').addEventListener('change',()=>Son.note(150,60,.2,.5));$('#toits').addEventListener('change',()=>Son.note(220,90,.18,.4));
+const PL='#1b46d8',A=Scene3D({env:'#b9c2d6',reflet:'#dfe4f2',oeil:[0,4.2,9],vise:[0,.1,0],ombre:5.5,base:{mur:1,plan:0,sol:0,config:0,leve:0},poses:[
+ [0,0,{x:1.45,y:-1.6,e:.8,ry:-.62,fond:'#ffffff',m:{x:0,y:-.5,e:.44}}],[0,1,{x:1.45,y:-1.6,e:.8,ry:-.62,fond:'#ffffff',m:{x:0,y:-.5,e:.44}}],
+ [1,0,{x:1.6,y:.1,e:.86,rx:1.02,mur:0,plan:1,fond:PL,cl:1,m:{x:0,y:.9,e:.46}}],[1,1,{x:1.6,y:.1,e:.86,rx:.95,ry:-.12,mur:0,plan:1,fond:PL,cl:1,m:{x:0,y:.9,e:.46}}],
+ [2,0,{x:1.6,y:-.6,e:.84,rx:.45,ry:-.4,mur:.03,plan:1,fond:PL,cl:1,m:{x:0,y:.5,e:.44}}],[2,1,{x:1.6,y:-1.3,e:.84,ry:-1,mur:1,plan:1,fond:PL,cl:1,m:{x:0,y:.2,e:.44}}],
+ [3,0,{x:2,y:-1.25,e:.78,ry:-.5,sol:1,fond:'#fff3dc',m:{x:0,y:.35,e:.46}}],[3,1,{x:2,y:-1.25,e:.78,ry:-.5,sol:1,fond:'#fff3dc',m:{x:0,y:.35,e:.46}}],
+ [4,0,{x:-1.7,y:-1.5,e:.8,ry:.55,sol:.5,config:1,fond:'#dfe6ff',m:{x:0,y:1.05,e:.36}}]]});
+const {T,S,P,cur:c}=A,bl=A.mat('#fdfdfc',{roughness:.85,envMapIntensity:.45}),dalle=A.mat('#f1f2f4',{roughness:.9,envMapIntensity:.4}),verre=A.mat('#a9c8ee',{transparent:true,opacity:.42,roughness:.04,emissive:'#ffb347',emissiveIntensity:0}),orange=A.mat('#ff5a1f',{roughness:.7});
+const om=new T.Mesh(new T.PlaneGeometry(40,40).rotateX(-Math.PI/2),new T.ShadowMaterial({opacity:.24,color:'#14235c'}));om.receiveShadow=true;P.add(om);
+/* traits du plan */
+const tr=new T.MeshBasicMaterial({color:'#fff',transparent:true}),grille=new T.MeshBasicMaterial({color:'#fff',transparent:true,opacity:.2}),plan=A.groupe(),lig=(x1,z1,x2,z2,e,m,y=.004)=>{const l=Math.hypot(x2-x1,z2-z1),q=new T.Mesh(new T.PlaneGeometry(l+e,e).rotateX(-Math.PI/2),m);q.position.set((x1+x2)/2,y,(z1+z2)/2);q.rotation.y=-Math.atan2(z2-z1,x2-x1);plan.add(q)};
+for(let i=-7;i<=7;i++){lig(i*.5,-3.5,i*.5,3.5,.008,grille);lig(-3.5,i*.5,3.5,i*.5,.008,grille)}
+[[-2,2.15,2,2.15],[-2,2.05,-2,2.25],[2,2.05,2,2.25],[.4,2.05,.4,2.25],[-2.75,-1.4,-2.75,1.5],[-2.85,-1.4,-2.65,-1.4],[-2.85,1.5,-2.65,1.5]].forEach(q=>lig(...q,.02,tr,.006));
+const arc=(x,z,r,a,b)=>{const q=new T.Mesh(new T.RingGeometry(r-.012,r+.012,32,1,a,b).rotateX(-Math.PI/2),tr);q.position.set(x,.006,z);plan.add(q)};arc(-.35,1.5,.6,Math.PI/2,Math.PI/2);arc(.4,-.2,.55,0,Math.PI/2);arc(2.75,-2.4,.45,0,Math.PI*2);arc(-2.9,2.6,.55,0,Math.PI*2);
+/* niveaux : [x1,z1,x2,z2,[ouvertures début-fin-allège-linteau]] */
+const E=.09,Hn=.86;function mur(g,x1,z1,x2,z2,ouv=[]){const l=Math.hypot(x2-x1,z2-z1),q=A.groupe(g,x1,0,z1);q.rotation.y=-Math.atan2(z2-z1,x2-x1);const b=(a,z,y,h)=>z-a>.001&&h>.001&&A.mesh(new T.BoxGeometry(z-a,h,E),bl,q,(a+z)/2,y+h/2,0);let p=-E/2;ouv.forEach(([a,z,al,li])=>{b(p,a,0,Hn);b(a,z,0,al);b(a,z,li,Hn-li);const v=A.mesh(new T.BoxGeometry(z-a,li-al,.02),verre,q,(a+z)/2,(al+li)/2,0);v.castShadow=false;for(let k=1;k<Math.round((z-a)/.55);k++)A.mesh(new T.BoxGeometry(.022,li-al,.04),bl,q,a+(z-a)*k/Math.round((z-a)/.55),(al+li)/2,0);p=z});b(p,l+E/2,0,Hn)}
+const nv=[0,1,2].map(i=>{const g=A.groupe();if(i==0){mur(g,-2,1.5,2,1.5,[[.35,1.55,.02,.72],[2.0,3.75,.02,.72]]);mur(g,-2,-1.4,2,-1.4,[[.5,.9,.4,.7],[2.4,3.4,.35,.7]]);mur(g,-2,-1.4,-2,1.5,[[.6,1.9,.3,.7]]);mur(g,2,-1.4,2,1.5,[[1.2,2.6,.02,.72]]);mur(g,.4,-1.4,.4,1.5,[[1.3,1.9,.02,.72]]);mur(g,-2,.1,.4,.1,[[1.5,2,.02,.72]]);for(let k=0;k<9;k++)A.mesh(new T.BoxGeometry(.13,.09*(k+1),.5),dalle,g,-1.75+k*.13,.045*(k+1),-1.08)}
+ if(i==1){mur(g,-1.3,1.15,2.5,1.15,[[.3,1.3,.02,.72],[1.6,3.5,.25,.72]]);mur(g,-1.3,-1.4,2.5,-1.4,[[.6,1,.35,.7],[2.1,2.5,.35,.7]]);mur(g,-1.3,-1.4,-1.3,1.15,[[.5,2,.02,.72]]);mur(g,2.5,-1.4,2.5,1.15,[[.6,1.9,.25,.72]]);mur(g,.6,-1.4,.6,1.15,[[1.2,1.7,.02,.72]])}
+ if(i==2){mur(g,-.2,.75,1.9,.75,[[.25,1.85,.02,.72]]);mur(g,-.2,-1.2,1.9,-1.2,[[.8,1.3,.35,.7]]);mur(g,-.2,-1.2,-.2,.75,[[.5,1.5,.02,.72]]);mur(g,1.9,-1.2,1.9,.75,[[.5,1.4,.25,.72]])}return g});
+const D=(x,z,l,p)=>{const g=A.groupe();A.mesh(new T.BoxGeometry(l,.09,p),dalle,g,x,.045,z);return g},toits=[D(.05,.16,4.65,3.9),D(.6,-.02,4.25,3.05),D(.85,-.16,2.6,2.5)],pig=[[0,.05,4.5,3.4],[.6,-.12,4.2,2.95],[.85,-.22,2.5,2.35]].map(([x,z,l,p])=>{const g=A.groupe(),s=new T.Shape();s.moveTo(-p/2,0);s.lineTo(0,p*.32);s.lineTo(p/2,0);s.lineTo(-p/2,0);const q=A.mesh(new T.ExtrudeGeometry(s,{depth:l,bevelEnabled:false}).rotateY(Math.PI/2),orange,g,x-l/2,0,z);return g});
+const socle=A.mesh(new T.BoxGeometry(5.6,.1,4.6),dalle,P,.1,-.055,.35),bassin=A.mesh(new T.BoxGeometry(1.7,.03,.62),A.mat('#4a86ff',{roughness:.05,clearcoat:1}),P,1.15,.0,2.25);
+const pers=A.groupe(P,-.5,0,2.1);A.mesh(new T.CapsuleGeometry(.055,.2,6,12),orange,pers,0,.2,0);A.mesh(new T.SphereGeometry(.05,16,12),orange,pers,0,.42,0);
+const arbres=[[-2.35,2.35,.95],[-2.45,-1.7,1.25],[2.75,-2.1,1.5],[2.7,1.9,.7],[-3.1,.4,.85]].map(([x,z,h])=>{const g=A.groupe(P,x,0,z);A.mesh(new T.CylinderGeometry(.025,.035,h,10),bl,g,0,h/2,0);const k=A.mesh(new T.IcosahedronGeometry(h*.36,2),bl,g,0,h,0);k.scale.y=1.15;A.mesh(new T.IcosahedronGeometry(h*.24,2),bl,g,h*.22,h*.82,.05);return g});
+const v=new T.Vector3,co=new T.Color,NU=hexa('#1c2766'),OR=hexa('#ffb27d');let vh=600,vN=2,vT=0,vJ=1,tx='';
+let ta=0;A.prise(e=>{const p=A.plan(e);return(A.d.pos<.5||A.d.pos>2.5)&&Math.abs(p.x-c.x)<2.8*c.e},(e,dx)=>ta+=dx*.007);
+A.lancer((dt,s)=>{const b=calme?0:1,k=calme?1:1-Math.exp(-dt*6);if(A.d.pos>.6&&A.d.pos<2.5)ta*=.9;P.rotation.y+=ta+A.souris.x*.1+Math.sin(s*.3)*.04*b*(1-c.plan);
+ vN=lerp(vN,c.config>.5?niv:3,k);vT=lerp(vT,c.config>.5?toit:0,k);vJ=lerp(vJ,c.config>.5?jar:1,k);const m=c.mur;let y=.0;
+ nv.forEach((g,i)=>{const e=borne(vN-i),h=borne(m*3-i*.7);g.visible=e>.02&&(!i||h*e>.004&&m>=.2);g.position.y=y;g.scale.y=Math.max(.004,h*e);const f=(Hn+0)*h*e;y+=f;const t=toits[i],p=pig[i],der=borne(vN-i-1);t.visible=h*e>.5;t.position.y=y+(1-borne(h*2-1))*1.6;t.scale.setScalar(1);p.visible=h>.98&&(1-der)*e*vT>.02;p.position.y=y+.09;p.scale.y=Math.max(.01,(1-der)*e*vT);if(t.visible)y+=.09});
+ tr.opacity=borne(c.plan);grille.opacity=.2*c.plan;plan.visible=c.plan>.02;socle.visible=c.plan<.5;om.position.y=c.plan<.5?-.105:0;bassin.visible=pers.visible=m>.6;arbres.forEach((a,i)=>{const q=borne(vJ*1.6-i*.12)*borne(m*3-1.6-i*.08);a.visible=q>.02;a.scale.setScalar(Math.max(.01,q))});
+ vh=lerp(vh,hs,k);const h=lerp(620,vh,borne(c.sol*(c.config>.5?2:1))),q=(h-360)/930,az=lerp(-1.45,1.45,q),el=Math.sin(borne(q,.0,1)*Math.PI),soir=1-borne(el*2.4);v.set(Math.sin(az)*8,.35+el*7.5,Math.cos(az)*5.5+1);const pv=v.length();v.multiplyScalar(11/pv);P.updateMatrixWorld();v.multiplyScalar(1/c.e);P.localToWorld(v);A.jour.position.copy(v);A.jour.target.position.copy(P.position);
+ A.jour.color.set('#fff').lerp(co.set('#ff8a3d'),soir*.9);A.jour.intensity=lerp(2.7,1.1,soir)*borne(el*9);A.ciel.intensity=lerp(.95,.42,soir*c.sol);verre.emissiveIntensity=lerp(0,1.6,borne((soir-.45)*2)*c.sol*(q>.5?1:.0));
+ if(c.sol>.05){const f=A.d.cible,bg=getComputedStyle(document.body).backgroundColor.match(/\d+/g).map(Number),n=borne((soir-.55)*2.2)*(q>.5?1:.7)*borne(c.sol*1.4)*.92,o=borne(soir*1.6)*borne(c.sol)*.75;const r=bg.map((z,i)=>Math.round(lerp(lerp(z,OR[i],o),NU[i],n)));document.body.style.backgroundColor=`rgb(${r})`;if(A.d.pos>2.5)document.documentElement.style.setProperty('--fg',n>.5?'#fff':'var(--ink)')}
+ const t=Math.floor(hs/60)+' h '+String(hs%60).padStart(2,'0');if(t!=tx)$('#heureS').textContent=tx=t});
+}
+</script></body></html>

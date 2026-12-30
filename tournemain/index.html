@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Tournemain poterie</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Onest:wght@400;500;700&display=swap">
+<style>
+:root{--ink:#2a0a08;--orange:#f2622e;--cobalt:#1c3cae;--blanc:#fbf7f2;--fg:var(--ink)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--orange);color:var(--fg);color-scheme:light;font:17px/1.55 Onest,"Avenir Next",system-ui,sans-serif;overflow-x:clip;touch-action:pan-y pinch-zoom}
+body.main{cursor:ew-resize}body.tient{cursor:grabbing;user-select:none;-webkit-user-select:none}
+h1,h2,h3,.logo,.gros{font-family:"Bagel Fat One","Arial Rounded MT Bold",system-ui,sans-serif;font-weight:400;line-height:1;margin:0;text-wrap:balance}
+h2{font-size:clamp(40px,5.8vw,82px)}
+p{margin:0;max-width:42ch;text-wrap:pretty}a{color:inherit}
+button,.btn{font:700 16px/1.2 Onest,system-ui,sans-serif;color:inherit;cursor:pointer;min-height:48px;border:0;border-radius:16px;padding:12px 22px;background:none;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+.plein{background:var(--cobalt);color:#fff}.plein:hover{background:#142c85}
+.trait{box-shadow:inset 0 0 0 2px currentColor}.trait:hover{background:#ffffff30}
+#scene{position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
+#lueur{position:fixed;inset:0;z-index:0;opacity:0;pointer-events:none;background:radial-gradient(circle at var(--lx,66%) var(--ly,52%),#ff7a1f 0,#c22c0a 24%,#5d1007 48%,#2a080600 74%)}
+
+nav{position:fixed;inset:0 0 auto;z-index:5;display:flex;align-items:center;gap:8px;padding:12px max(4vw,16px)}
+nav.fixe{background:var(--blanc);color:var(--ink)}
+nav .logo{font-size:27px;text-decoration:none;margin-right:auto}
+nav a:not(.logo){font-weight:500;padding:12px;text-decoration:none}nav a:not(.logo):hover{text-decoration:underline}
+
+.scene{position:relative;height:200vh;height:200svh}
+.vue{position:sticky;z-index:2;top:0;height:100vh;height:100svh;display:flex;padding:96px max(4vw,16px) max(5vh,28px);pointer-events:none}
+.vue button,.vue a,.panneau{pointer-events:auto}
+.txt{display:grid;gap:20px;align-content:start;justify-items:start;max-width:min(580px,max(40vw,340px))}
+.bas{align-self:end}.milieu{align-self:center}.droite{margin-left:auto}
+.actions{display:flex;flex-wrap:wrap;gap:10px}
+#accueil{height:135svh}
+#accueil h1{position:absolute;z-index:0;left:0;right:0;top:38vh;translate:0 -50%;text-align:center;font-size:18vw;line-height:.8;color:var(--blanc);white-space:nowrap}
+#accueil .txt p{font-size:clamp(19px,1.7vw,24px);line-height:1.35;font-weight:500;max-width:27ch}
+#four{height:260svh}#email{height:300svh}
+#degres{font-size:clamp(76px,12.5vw,190px);font-variant-numeric:tabular-nums;color:#ffc48a;white-space:nowrap}
+
+#choisir,#choisir .vue{height:auto}#choisir{min-height:130svh}#choisir .vue{min-height:100svh}
+.panneau{background:var(--blanc);color:var(--ink);border-radius:36px;padding:clamp(22px,2.4vw,36px);width:min(470px,100%);max-width:none;gap:18px}
+.panneau h2{font-size:clamp(34px,3.2vw,46px)}
+fieldset{border:0;padding:0;margin:0;width:100%}legend{padding:0;margin-bottom:8px;font-weight:700}legend span{font-weight:400}
+.choix{display:flex;gap:10px;flex-wrap:wrap}.choix input{position:absolute;opacity:0;width:1px;height:1px}
+.choix label>*{display:grid;place-items:center;cursor:pointer;border-radius:16px;box-shadow:inset 0 0 0 2px #2a0a0826}
+.formes label>*{width:76px;height:76px}.formes svg{height:52px;overflow:visible}
+.emaux label>*{width:52px;height:52px;border-radius:50%}
+.choix input:checked+*{box-shadow:inset 0 0 0 3px var(--ink)}.emaux input:checked+*{outline:3px solid var(--ink);outline-offset:3px}
+.choix input:focus-visible+*{outline:3px solid var(--orange);outline-offset:3px}
+.regl{display:grid;grid-template-columns:62px 1fr;align-items:center;gap:0 12px;width:100%}
+input[type=range]{width:100%;height:36px;margin:0;accent-color:var(--cobalt);cursor:pointer}
+.achat{display:flex;align-items:center;gap:16px;width:100%;flex-wrap:wrap}.achat .gros{font-size:38px;min-width:92px}.achat .plein{flex:1}
+small{font-size:14px;line-height:1.45}
+
+.bande{position:relative;z-index:3;padding:clamp(64px,8vw,120px) max(4vw,16px)}.bande>*{max-width:1400px;margin-inline:auto}
+#cours{background:var(--cobalt);color:#fff}
+.tete{display:grid;grid-template-columns:1.4fr 1fr;gap:24px 60px;align-items:end;margin-bottom:clamp(32px,4vw,60px)}
+.trois{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.trois label{cursor:pointer}.trois input{position:absolute;opacity:0}
+.trois div{height:100%;border-radius:32px;padding:28px;background:#ffffff1c;display:grid;gap:10px;grid-template-rows:120px auto 1fr auto}
+.trois svg{height:110px;width:auto}.trois h3{font-size:30px}.trois .gros{font-size:34px}
+.trois input:checked+div{background:var(--blanc);color:var(--ink)}.trois input:focus-visible+div{outline:3px solid #fff;outline-offset:4px}
+.resa{display:flex;flex-wrap:wrap;gap:22px 40px;align-items:end;margin-top:32px}
+.dates label>*{padding:0 18px;height:50px;font-weight:700;box-shadow:inset 0 0 0 2px #ffffff80}.dates input:checked+*{background:#fff;color:var(--ink);box-shadow:none}
+.resa .plein{background:var(--orange);color:var(--ink);margin-left:auto}.resa .plein:hover{background:#ff8453}
+.qte{display:flex;align-items:center;gap:6px;font-weight:700}.qte button{padding:0;width:48px;font-size:22px}
+#merci{margin-top:22px;font-weight:700;min-height:1.6em;max-width:none}
+#atelier{background:var(--blanc);color:var(--ink)}
+#atelier .deux{display:grid;grid-template-columns:1fr 1.4fr;gap:40px 80px}
+table{border-collapse:collapse;width:100%;font-size:19px}td{padding:16px 0;border-bottom:2px solid var(--ink)}td:last-child{text-align:right}
+tr.jour{font-weight:700;color:var(--cobalt)}
+footer{position:relative;z-index:3;background:var(--orange);color:var(--ink);padding:36px max(4vw,16px) 0;overflow:hidden}
+footer div{display:flex;flex-wrap:wrap;gap:8px 28px;font-size:15px}footer div span{margin-right:auto}
+footer .gros{font-size:18vw;line-height:.8;color:var(--blanc);text-align:center;margin:40px -4vw -3vw;white-space:nowrap}
+
+dialog{border:0;border-radius:36px;background:var(--blanc);color:var(--ink);width:min(860px,94vw);max-height:90vh;padding:clamp(20px,3vw,36px)}dialog::backdrop{background:#2a0a08b0}
+dialog header,.total{display:flex;justify-content:space-between;align-items:center;gap:16px}dialog h2{font-size:40px}
+#planche{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));margin:24px 0}
+.pot{display:grid;justify-items:center;text-align:center;font-size:14px;line-height:1.35}
+.pot svg{height:140px;overflow:visible;display:block}.pot svg+span{width:100%;border-top:14px solid #c98a55;padding-top:10px}
+.total .gros{font-size:38px}
+
+@media(max-width:760px){
+ nav a:not(.logo){display:none}
+ .txt{gap:14px;max-width:560px}.vue .txt{align-self:end;margin-left:0}
+ #accueil h1{top:19svh}
+ #email .txt{align-self:start}
+ .vue .panneau{gap:14px;margin-inline:auto}#choisir .vue{padding-top:47svh}
+ .formes label>*{width:66px;height:66px}.formes svg{height:44px}
+ .tete,.trois,#atelier .deux{grid-template-columns:minmax(0,1fr)}.resa .plein{margin-left:0;width:100%}
+ .trois div{grid-template-rows:auto;padding:22px}.trois svg{height:80px}
+}
+</style>
+</head>
+<body>
+<div id="lueur"></div>
+<canvas id="scene" aria-hidden="true"></canvas>
+<nav>
+  <a class="logo" href="#accueil">Tournemain</a>
+  <a href="#four">La cuisson</a><a href="#cours">Les cours</a><a href="#atelier">Horaires</a>
+  <button id="ouvrirEtagere" class="trait">Mon étagère&nbsp;<span id="nb">0</span></button>
+</nav>
+<main>
+<section class="scene" id="accueil"><h1>Tournemain</h1><div class="vue"><div class="txt bas">
+  <p>Posez la main sur la terre et tirez. Votre pièce commence ici, l'atelier la termine.</p>
+  <div class="actions"><a class="btn plein" href="#choisir">Commander ma pièce</a><button class="trait" id="autre">Changer de forme</button></div>
+</div></div></section>
+
+<section class="scene" id="boule"><div class="vue"><div class="txt bas">
+  <h2>D'abord, une boule de grès.</h2>
+  <p>On la jette au centre du tour, on la serre à deux mains, on attend qu'elle ne tremble plus. C'est le geste le plus long à apprendre.</p>
+</div></div></section>
+
+<section class="scene" id="ouvrir"><div class="vue"><div class="txt bas">
+  <h2>Un pouce au milieu, et elle s'ouvre.</h2>
+  <p>Les doigts montent, la paroi suit. Les anneaux qu'ils laissent restent visibles jusqu'à la fin.</p>
+</div></div></section>
+
+<section class="scene" id="four"><div class="vue"><div class="txt bas">
+  <div class="gros"><span id="degres">20 °C</span></div>
+  <h2>Votre pièce passe au feu.</h2>
+  <p>Une nuit de montée, deux jours de refroidissement. On n'ouvre jamais la porte avant.</p>
+</div></div></section>
+
+<section class="scene" id="email"><div class="vue"><div class="txt">
+  <h2>Un plongeon, trois secondes.</h2>
+  <p>Tête en bas, tenue par le pied : c'est pour cela que la base reste nue sur chaque pièce de l'atelier.</p>
+</div></div></section>
+
+<section class="scene" id="choisir"><div class="vue"><div class="txt panneau droite milieu">
+  <h2>Elle est à vous.</h2>
+  <fieldset><legend>Forme : <span id="nomF"></span></legend><div class="choix formes" id="formes"></div></fieldset>
+  <div class="regl"><label for="r0">Col</label><input type="range" id="r0" min="16" max="115"><label for="r1">Ventre</label><input type="range" id="r1" min="16" max="115"><label for="r2">Pied</label><input type="range" id="r2" min="16" max="115"></div>
+  <fieldset><legend>Émail : <span id="nomE"></span></legend><div class="choix emaux" id="emaux"></div></fieldset>
+  <div class="achat"><span class="gros" id="prix"></span><button class="plein" id="garder">Poser sur l'étagère</button></div>
+  <small>Atelier et boutique fictifs : rien ne sera débité.</small>
+</div></div></section>
+</main>
+
+<section class="bande" id="cours">
+  <div class="tete"><h2>Venez vous salir les mains.</h2><p>Six tours, un professeur, des tabliers. Tout le monde rate sa première pièce, on la garde quand même.</p></div>
+  <div class="trois" id="formules"></div>
+  <div class="resa">
+    <fieldset style="width:auto"><legend>Prochaines dates</legend><div class="choix dates" id="dates"></div></fieldset>
+    <div class="qte"><button class="trait" id="moins" aria-label="Une place de moins">−</button><span id="places"></span><button class="trait" id="plus" aria-label="Une place de plus">+</button></div>
+    <button class="plein" id="reserver"></button>
+  </div>
+  <p id="merci" role="status"></p>
+</section>
+<section class="bande" id="atelier"><div class="deux">
+  <div style="display:grid;gap:20px;align-content:start"><h2>L'atelier est ouvert</h2><p>Poussez la porte même sans rendez-vous : on vous montre le four, et souvent quelqu'un est en train de tourner.</p></div>
+  <table><tbody id="horaires"></tbody></table>
+</div></section>
+<footer><div><span>Tournemain, atelier imaginé pour cette démonstration.</span><a href="#accueil">Retourner au tour</a></div><div class="gros" aria-hidden="true" style="display:block">Tournemain</div></footer>
+
+<dialog id="etagere" aria-labelledby="te"><header><h2 id="te">Mon étagère</h2><button class="trait" id="fermer">Fermer</button></header>
+  <div id="planche"></div><div class="total"><span>Démonstration : il n'y a pas de paiement.</span><span class="gros" id="total"></span></div></dialog>
+
+<script src="../three.min.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const calme=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const lerp=(a,b,t)=>a+(b-a)*t,borne=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),doux=t=>t*t*(3-2*t),alea=(a,b)=>a+Math.random()*(b-a),euro=n=>n.toLocaleString('fr-FR')+' €';
+
+/* ---------- Formes : un rayon tous les 1/24 de hauteur ---------- */
+const K=25;
+function courbe(a,u){const x=borne(u)*(a.length-1),i=Math.min(a.length-2,x|0),t=x-i,p=a[Math.max(0,i-1)],q=a[i],r=a[i+1],s=a[Math.min(a.length-1,i+2)];
+  return .5*(2*q+(r-p)*t+(2*p-5*q+4*r-s)*t*t+(3*q-p-3*r+s)*t*t*t)}
+const FORMES=[['Vase',2.35,84,[.5,.66,.88,.98,.88,.62,.42,.46,.62]],['Bouteille',2.6,72,[.52,.68,.8,.8,.62,.36,.23,.22,.3]],['Jarre',2,95,[.5,.8,1.02,1.12,1.1,.98,.76,.68,.74]],['Bol',1.05,38,[.4,.5,.68,.84,.95,1.03,1.08,1.11,1.12]]]
+ .map(f=>({nom:f[0],h:f[1],prix:f[2],r:Array.from({length:K},(_,i)=>courbe(f[3],i/(K-1)))}));
+const EMAUX=[['Bleu de cobalt','#1c3cae'],['Céladon','#86bfa3'],['Noir de fer','#2b1511'],['Blanc de lune','#eef0ec']];
+const etat={f:0,e:0,r:[...FORMES[0].r],main:false,etag:[],cours:0,date:0,n:1};
+const memo=window.claude?.hot;if(memo?.data?.r)Object.assign(etat,memo.data);memo?.snapshot?.(()=>etat);
+const hauteur=()=>{const s=a=>a.reduce((x,y)=>x+y);return FORMES[etat.f].h*borne(Math.pow(s(FORMES[etat.f].r)/s(etat.r),.35),.75,1.25)}; // même quantité de terre
+function modeler(u,cible,force=1,large=.13){const d=(cible-courbe(etat.r,u))*force;for(let i=0;i<K;i++){const x=(i/(K-1)-u)/large;etat.r[i]=borne(etat.r[i]+d*Math.exp(-x*x),.16,1.16)}etat.main=true}
+function silhouette(r,h,c){const p=[];for(let i=0;i<=40;i++)p.push([courbe(r,i/40)*50,-h*50*i/40]);const d='M'+p.map(q=>q.map(v=>v.toFixed(1))).join('L')+'L'+p.reverse().map(q=>(-q[0]).toFixed(1)+','+q[1].toFixed(1)).join('L')+'Z',w=Math.max(...r)*50,id='c'+Math.random().toString(36).slice(2);
+  return `<svg viewBox="-60 -140 120 142" aria-hidden="true"><clipPath id="${id}"><path d="${d}"/></clipPath><path d="${d}" fill="#ead3b8"/><g clip-path="url(#${id})"><path d="M-70-160H70V${(-h*9).toFixed(1)}q-18 7-35 0t-35 0-35 0-35 0Z" fill="${c}"/><path d="M${w*.35}-160H70V5H${w*.35}Z" fill="#000" opacity=".14"/><path d="M${-w*.62}-160h${w*.14}V5h${-w*.14}Z" fill="#fff" opacity=".28"/></g></svg>`}
+const prix=()=>FORMES[etat.f].prix+(etat.main?15:0);
+let dessinerForme=()=>{};
+$('#formes').innerHTML=FORMES.map((f,i)=>`<label><input type="radio" name="f" id="f${i}" value="${i}" aria-label="${f.nom}"><span>${silhouette(f.r,f.h,'#f2622e')}</span></label>`).join('');
+$('#emaux').innerHTML=EMAUX.map((e,i)=>`<label><input type="radio" name="e" id="e${i}" value="${i}" aria-label="${e[0]}"><i style="background:${e[1]}"></i></label>`).join('');
+const REG=[.94,.42,.03];
+function afficher(curseurs=true){$('#f'+etat.f).checked=$('#e'+etat.e).checked=true;$('#nomF').textContent=FORMES[etat.f].nom+(etat.main?', retouchée par vous':'');$('#nomE').textContent=EMAUX[etat.e][0];$('#prix').textContent=euro(prix());
+  if(curseurs)REG.forEach((u,i)=>$('#r'+i).value=courbe(etat.r,u)*100)}
+const prendre=i=>{etat.f=i;etat.r=[...FORMES[i].r];etat.main=false;afficher()};
+$('#formes').onchange=e=>prendre(+e.target.value);$('#autre').onclick=()=>prendre((etat.f+1)%4);
+$('#emaux').onchange=e=>{etat.e=+e.target.value;afficher()};
+REG.forEach((u,i)=>$('#r'+i).oninput=e=>{modeler(u,e.target.value/100,1,.2);afficher(false)});
+function etagere(){$('#nb').textContent=etat.etag.length;$('#total').textContent=euro(etat.etag.reduce((s,p)=>s+p.p,0));
+  $('#planche').innerHTML=etat.etag.map((p,i)=>`<div class="pot">${silhouette(p.r,p.h,EMAUX[p.e][1])}<span><b>${FORMES[p.f].nom}</b><br>${EMAUX[p.e][0]}<br>${euro(p.p)}</span><button data-i="${i}" aria-label="Retirer ${FORMES[p.f].nom}">Retirer</button></div>`).join('')||'<p style="grid-column:1/-1">Elle est encore vide. Façonnez une pièce et posez-la ici.</p>'}
+$('#planche').onclick=e=>{const b=e.target.closest('[data-i]');if(b){etat.etag.splice(+b.dataset.i,1);etagere()}};
+$('#garder').onclick=()=>{etat.etag.push({r:[...etat.r],h:hauteur(),f:etat.f,e:etat.e,p:prix()});etagere();$('#etagere').showModal()};
+$('#ouvrirEtagere').onclick=()=>$('#etagere').showModal();$('#fermer').onclick=()=>$('#etagere').close();$('#etagere').onclick=e=>{if(e.target.id=='etagere')e.target.close()};
+
+/* ---------- Cours et horaires ---------- */
+const COURS=[['Première terre','Deux heures pour centrer, ouvrir et monter un bol. Aucune expérience nécessaire.',48,3],['Quatre samedis','Du bol au vase : tourner, tournasser, émailler. Vous repartez avec six pièces.',170,1],['Week-end au four','Deux jours à l\'atelier et une cuisson suivie ensemble, du petit bois à l\'ouverture.',240,2]];
+$('#formules').innerHTML=COURS.map((c,i)=>`<label><input type="radio" name="k" id="k${i}" value="${i}"><div>${silhouette(FORMES[c[3]].r,FORMES[c[3]].h,'#f2622e')}<h3>${c[0]}</h3><p>${c[1]}</p><span class="gros">${euro(c[2])}</span></div></label>`).join('');
+const SAM=Array.from({length:4},(_,i)=>{const d=new Date();d.setDate(d.getDate()+((6-d.getDay()+7)%7||7)+i*7);return d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})});
+$('#dates').innerHTML=SAM.map((d,i)=>`<label><input type="radio" name="d" id="d${i}" value="${i}"><span>${d}</span></label>`).join('');
+function resa(){$('#k'+etat.cours).checked=$('#d'+etat.date).checked=true;$('#places').textContent=etat.n+(etat.n>1?' places':' place');$('#reserver').textContent='Réserver pour '+euro(COURS[etat.cours][2]*etat.n);$('#merci').textContent=''}
+$('#formules').onchange=e=>{etat.cours=+e.target.value;resa()};$('#dates').onchange=e=>{etat.date=+e.target.value;resa()};
+$('#moins').onclick=()=>{etat.n=Math.max(1,etat.n-1);resa()};$('#plus').onclick=()=>{etat.n=Math.min(6,etat.n+1);resa()};
+$('#reserver').onclick=()=>$('#merci').textContent=`« ${COURS[etat.cours][0]} », ${SAM[etat.date]}, ${$('#places').textContent}. C'est une démonstration : aucune réservation n'a été envoyée.`;
+$('#horaires').innerHTML=[['Lundi','Fermé, on cuit'],['Mardi au vendredi','10 h – 19 h'],['Samedi','9 h – 18 h'],['Dimanche','Fermé']].map((l,i)=>{const j=new Date().getDay(),q=j==0?3:j==1?0:j==6?2:1;return `<tr class="${i==q?'jour':''}"><td>${l[0]}${i==q?', aujourd\'hui':''}</td><td>${l[1]}</td></tr>`}).join('');
+afficher();etagere();resa();
+const barreNav=()=>$('nav').classList.toggle('fixe',scrollY>$('#cours').offsetTop-70);addEventListener('scroll',barreNav,{passive:true});barreNav();
+
+/* ---------- Scène 3D ---------- */
+function scene3d(){
+const T=THREE,R=new T.WebGLRenderer({canvas:$('#scene'),alpha:true,antialias:true});R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;
+const S=new T.Scene(),cam=new T.PerspectiveCamera(33,1,.1,60);cam.position.set(0,2.5,9.3);cam.lookAt(0,.05,0);
+{const e=new T.Scene();e.add(new T.Mesh(new T.SphereGeometry(10,24,12),new T.MeshBasicMaterial({color:'#9a8478',side:T.BackSide})));
+ [[-6,5,4,5],[6,3,5,2],[0,9,0,5]].forEach(p=>{const m=new T.Mesh(new T.BoxGeometry(p[3],p[3],p[3]*.6),new T.MeshBasicMaterial({color:'#fff'}));m.position.set(p[0],p[1],p[2]);m.lookAt(0,0,0);e.add(m)});S.environment=new T.PMREMGenerator(R).fromScene(e,.03).texture}
+const ciel=new T.HemisphereLight('#fff','#d98a66',.9),jour=new T.DirectionalLight('#fff',2.6),braise=new T.PointLight('#ff6a1a',0,14,1.2);S.add(ciel,jour,jour.target,braise);
+jour.castShadow=true;jour.shadow.mapSize.set(1024,1024);jour.shadow.radius=5;jour.shadow.bias=-.0006;jour.shadow.normalBias=.03;Object.assign(jour.shadow.camera,{left:-3,right:3,top:3,bottom:-3,near:1,far:20});
+
+/* le pot : un profil fermé (dessous, paroi, lèvre, intérieur) tourné autour de l'axe */
+const NO=110,NL=6,NI=50,NP=3+NO+NL+NI,NA=80,nv=NP*(NA+1),pos=new Float32Array(nv*3),nor=new Float32Array(nv*3),idx=[];
+for(let i=0;i<NP-1;i++)for(let j=0;j<NA;j++){const a=i*(NA+1)+j,b=a+NA+1;idx.push(a,b,a+1,b,b+1,a+1)}
+const geo=new T.BufferGeometry();geo.setAttribute('position',new T.BufferAttribute(pos,3));geo.setAttribute('normal',new T.BufferAttribute(nor,3));geo.setIndex(idx);
+const U={uH:{value:2},uEm:{value:0},uCol:{value:new T.Color},uChaud:{value:0},uCuit:{value:0},uT:{value:0}};
+const mPot=new T.MeshPhysicalMaterial({color:'#fff',roughness:.5,clearcoat:1,clearcoatRoughness:.12,envMapIntensity:.55});
+mPot.onBeforeCompile=s=>{Object.assign(s.uniforms,U);
+ s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vP;').replace('#include <begin_vertex>','#include <begin_vertex>\nvP=position;');
+ s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
+varying vec3 vP;uniform float uH,uEm,uChaud,uCuit,uT;uniform vec3 uCol;float gl;
+float ha(vec3 p){p=fract(p*.3183+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
+float br(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(ha(i),ha(i+vec3(1,0,0)),f.x),mix(ha(i+vec3(0,1,0)),ha(i+vec3(1,1,0)),f.x),f.y),mix(mix(ha(i+vec3(0,0,1)),ha(i+vec3(1,0,1)),f.x),mix(ha(i+vec3(0,1,1)),ha(i+vec3(1,1,1)),f.x),f.y),f.z);}`)
+ .replace('#include <color_fragment>',`#include <color_fragment>
+{float an=atan(vP.z,vP.x);vec2 c=normalize(vP.xz+1e-5);float strie=br(vec3(c*2.5,vP.y*26.)),grain=br(vP*60.);
+vec3 cru=mix(vec3(.50,.40,.33),vec3(.66,.56,.47),strie),cuit=mix(vec3(.80,.62,.44),vec3(.88,.73,.56),strie)*(1.-.35*step(.86,grain));
+vec3 terre=mix(cru,cuit,uCuit);
+float d=(uH-vP.y)/uH,coul=br(vec3(c*3.2,1.))*.09+br(vec3(c*9.,4.))*.03;
+gl=uEm>.001?1.-smoothstep(-.006,.006,d-uEm-coul+.05):0.;
+float mince=smoothstep(.6,1.,sin(vP.y*38.+an)*.5+.5)*.22+(1.-smoothstep(.0,.03,d))*.45;
+vec3 em=uCol*(.82+.36*br(vec3(c*2.,vP.y*3.)))*(1.-.25*step(.9,grain));
+diffuseColor.rgb=mix(terre,mix(em,terre,mince),gl);}`)
+ .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(mix(.42,.85,uCuit),.2,gl);')
+ .replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\nmaterial.clearcoat=mix(.3*(1.-uCuit),1.,gl);')
+ .replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
+{float f=pow(max(dot(normalize(vNormal),normalize(vViewPosition)),0.),1.5),n=br(vP*2.2+vec3(0.,-uT*.8,0.));float k=uChaud*(.36+.52*f+.3*n);
+diffuseColor.rgb*=1.-.8*uChaud;totalEmissiveRadiance+=vec3(1.25,.30,.03)*smoothstep(0.,.8,k)+vec3(.35,.62,.18)*smoothstep(.5,1.2,k);}`)};
+const P=new T.Group(),axe=new T.Group(),pot=new T.Mesh(geo,mPot);pot.frustumCulled=false;pot.castShadow=pot.receiveShadow=true;axe.add(pot);P.add(axe);S.add(P);
+
+const metal=new T.MeshStandardMaterial({color:'#e9e4df',metalness:.55,roughness:.32}),blanc=new T.MeshPhysicalMaterial({color:'#fbf7f2',roughness:.35,clearcoat:.5});
+const tour=new T.Group();S.add(tour);const cyl=(a,b,h,m,y,g,o)=>{const c=new T.Mesh(new T.CylinderGeometry(a,b,h,72,1,!!o),m);c.position.y=y;c.receiveShadow=c.castShadow=true;g.add(c);return c};
+const girelle=new T.Group();tour.add(girelle);cyl(1.42,1.42,.1,metal,-.05,girelle);[.55,.85,1.15].forEach(r=>{const a=new T.Mesh(new T.TorusGeometry(r,.006,6,80).rotateX(Math.PI/2),new T.MeshBasicMaterial({color:'#8d827b'}));girelle.add(a)});
+{const m=new T.MeshStandardMaterial({color:'#a08c80',roughness:.7});for(let i=0;i<9;i++){const b=new T.Mesh(new T.SphereGeometry(alea(.02,.05),10,8),m),a=alea(0,7),r=alea(1.18,1.36);b.scale.y=.4;b.position.set(Math.cos(a)*r,.004,Math.sin(a)*r);girelle.add(b)}}
+const pied=cyl(.3,.44,5,metal,-2.6,tour);
+const bac=new T.Group();S.add(bac);const mBain=new T.MeshPhysicalMaterial({roughness:.12,clearcoat:1,envMapIntensity:.7});
+cyl(1.85,1.6,1.5,blanc,-.6,bac,1);{const i=cyl(1.8,1.6,1.5,new T.MeshStandardMaterial({color:'#e2dad2',side:T.BackSide}),-.6,bac,1);i.castShadow=false;const t=new T.Mesh(new T.TorusGeometry(1.83,.05,12,90).rotateX(Math.PI/2),blanc);t.position.y=.15;bac.add(t)}
+const bain=new T.Mesh(new T.CircleGeometry(1.79,72).rotateX(-Math.PI/2),mBain);bain.receiveShadow=true;bac.add(bain);
+const ronds=Array.from({length:4},()=>{const m=new T.Mesh(new T.RingGeometry(.97,1,72).rotateX(-Math.PI/2),new T.MeshBasicMaterial({color:'#fff',transparent:true,opacity:0}));m.position.y=.006;bac.add(m);return m});
+
+const NX=160,gouttes=new T.InstancedMesh(new T.IcosahedronGeometry(1,1),new T.MeshBasicMaterial({color:'#fff'}),NX);gouttes.frustumCulled=false;S.add(gouttes);
+const G=Array.from({length:NX},()=>({t:0,s:0,g:0,p:new T.Vector3,v:new T.Vector3,c:new T.Color}));let ig=0;const M=new T.Matrix4,v1=new T.Vector3,v2=new T.Vector3;G.forEach((_,i)=>gouttes.setColorAt(i,new T.Color('#fff')));
+function goutte(x,y,z,vx,vy,vz,t,s,g,c){const o=G[ig=(ig+1)%NX];o.p.set(x,y,z);o.v.set(vx,vy,vz);o.t=t;o.s=s;o.g=g;gouttes.setColorAt(ig,o.c.set(c));gouttes.instanceColor.needsUpdate=true}
+
+const BOULE=Array.from({length:K},(_,i)=>{const u=i/(K-1),y=u*1.86-.86;return .82*Math.sqrt(Math.max(0,1-y*y))}),CYL=Array.from({length:K},(_,i)=>.66+.05*Math.sin(i/(K-1)*3.1));
+const vif={r:[...etat.r],h:hauteur()},prof=new Float32Array(NP*2),r=new Array(K);let H=2,cle='';
+function forme(b,c,u){ // mélange boule / cylindre / pièce du visiteur
+  for(let i=0;i<K;i++)r[i]=BOULE[i]*b+CYL[i]*c+vif.r[i]*u;H=1.25*b+1.75*c+vif.h*u;const ouv=borne(1-b*1.02),k=H.toFixed(4)+b.toFixed(3)+c.toFixed(3)+r.reduce((a,x,i)=>a+x*(i+1),0).toFixed(4);
+  if(k==cle)return;cle=k;let n=0;const met=(x,y)=>{prof[n++]=Math.max(0,x);prof[n++]=y},haut=courbe(r,1),ep=Math.min(.085,haut*.6);
+  met(0,0);met(r[0]*.5,0);met(r[0]*.96,0);for(let i=0;i<NO;i++){const q=i/(NO-1);met(courbe(r,q),.015+q*(H-.015))}
+  for(let i=1;i<=NL;i++){const a=i/NL*Math.PI;met(haut-ep/2+Math.cos(a)*ep/2,H+Math.sin(a)*ep*.5)}
+  for(let i=1;i<=NI;i++){const q=1-i/NI,plat=(haut-ep)*q,y=Math.max(.09,q*H);met(lerp(plat,i==NI?0:Math.max(0,courbe(r,q)-ep)*borne(q*14+.0),ouv),lerp(H,y,ouv))}
+  let o=0;const amp=.0065;for(let i=0;i<NP;i++){const x=prof[i*2],y=prof[i*2+1],a=Math.max(0,i-1),z=Math.min(NP-1,i+1);let dx=prof[z*2]-prof[a*2],dy=prof[z*2+1]-prof[a*2+1];const l=Math.hypot(dx,dy)||1;dx/=l;dy/=l;const st=i>4&&x>.05&&(i<NO||i>NO+NL+4)?amp*(1-.6*b):0;
+    for(let j=0;j<=NA;j++,o+=3){const t=j/NA*Math.PI*2,ph=y*38+t,rr=x+st*Math.sin(ph),d=dx+st*38*Math.cos(ph)*dy,c=Math.cos(t),s=Math.sin(t),m=Math.hypot(dy,d)||1;
+      pos[o]=c*rr;pos[o+1]=y;pos[o+2]=s*rr;if(l<1e-6||(!dx&&!dy)){nor[o]=0;nor[o+1]=1;nor[o+2]=0}else{nor[o]=c*dy/m;nor[o+1]=-d/m;nor[o+2]=s*dy/m}}}
+  geo.attributes.position.needsUpdate=geo.attributes.normal.needsUpdate=true}
+
+/* repères : [section, avancement, pose]. y = hauteur du pied, sauf pièce retournée (ret) */
+const O='#f2622e',B='#1c3cae',N='#1c0605',base={x:0,y:-1.35,e:1,rx:0,rz:0,b:0,c:0,u:1,vit:5,tour:1,bac:0,chaud:0,cuit:0,em:0,ret:0,im:0,cl:0};
+const BN=-1.05; // niveau du bain
+const REP=[
+ [0,0,{x:1.2,y:-1.75,e:1.12,fond:O,m:{x:0,y:-.72,e:.76}}],[0,1,{x:1.2,y:-1.75,e:1.12,fond:O,m:{x:0,y:-.72,e:.76}}],
+ [1,0,{x:1.6,y:-1.2,e:1.3,b:1,u:0,vit:9,cl:1,fond:B,m:{x:0,y:-.25,e:.85}}],[1,1,{x:1.6,y:-1.2,e:1.3,b:1,u:0,vit:9,cl:1,fond:B,m:{x:0,y:-.25,e:.85}}],
+ [2,0,{x:1.7,y:-.8,e:1.25,c:1,u:0,rx:.55,vit:6,fond:'#ffb488',m:{x:0,y:-.1,e:.8}}],[2,1,{x:1.7,y:-.8,e:1.25,c:1,u:0,rx:.55,vit:6,fond:'#ffb488',m:{x:0,y:-.1,e:.8}}],
+ [3,0,{x:1.75,y:-1.3,e:1.1,vit:.25,tour:0,chaud:.12,cuit:0,cl:1,fond:N,m:{x:0,y:-.05,e:.72}}],[3,.85,{x:1.75,y:-1.3,e:1.1,vit:.25,tour:0,chaud:1,cuit:1,cl:1,fond:N,m:{x:0,y:-.05,e:.72}}],[3,1,{x:1.75,y:-1.3,e:1.1,vit:.25,tour:0,chaud:1,cuit:1,cl:1,fond:N,m:{x:0,y:-.05,e:.72}}],
+ [4,0,{x:1.6,e:.98,vit:.3,tour:0,cuit:1,bac:1,ret:1,im:-.16,fond:'#fbf7f2',m:{x:0,e:.72}}],[4,.45,{x:1.6,e:.98,vit:.3,tour:0,cuit:1,bac:1,ret:1,im:.82,em:.82,fond:'#fbf7f2',m:{x:0,e:.72}}],[4,1,{x:1.6,e:.98,vit:.3,tour:0,cuit:1,bac:1,ret:1,im:-.2,em:.82,fond:'#fbf7f2',m:{x:0,e:.72}}],
+ [5,0,{x:-1.35,y:-1.35,e:1.12,vit:.7,cuit:1,em:.82,fond:O,m:{x:0,y:.4,e:.55}}]
+].map(([s,p,q])=>({s,p,...base,...q,fond:new T.Color(q.fond)}));
+const secs=$$('.scene'),CL=Object.keys(base);let W,Hh,petit,Y,limite;
+function mesure(){W=innerWidth;Hh=innerHeight;petit=W/Hh<.85;pied.scale.y=petit?.1:1;pied.position.y=petit?-.35:-2.6;R.setPixelRatio(Math.min(devicePixelRatio,W<760?1.75:2));R.setSize(W,Hh,false);cam.aspect=W/Hh;cam.updateProjectionMatrix();
+  Y=REP.map(k=>{const e=secs[k.s];return e.offsetTop+k.p*Math.max(0,e.offsetHeight-Hh)});limite=$('#cours').offsetTop}
+mesure();addEventListener('resize',mesure);new ResizeObserver(mesure).observe($('main'));
+const serre=()=>borne((W/Hh-.85)/.75,.55,1),val=(k,n)=>petit&&n in k.m?k.m[n]:!petit&&n=='x'?k.x*serre():!petit&&n=='e'?k.e*lerp(.74,1,(serre()-.55)/.45):k[n];
+const cible={},cur={},fond=new T.Color;let pos0=0;
+function lire(){let i=0;while(i<REP.length-1&&scrollY>=Y[i+1])i++;const a=REP[i],b=REP[Math.min(i+1,REP.length-1)],t=b==a?0:doux(borne((scrollY-Y[i])/(Y[i+1]-Y[i]||1)));
+  CL.forEach(n=>cible[n]=lerp(val(a,n),val(b,n),t));pos0=lerp(a.s,b.s,t);
+  // l'émail suit la surface du bain pendant la descente
+  if(a.s==4&&a.p==0)cible.em=Math.max(0,cible.im);
+  fond.copy(a.fond).lerp(b.fond,t);document.body.style.backgroundColor='#'+fond.getHexString();document.documentElement.style.setProperty('--fg',(t<.5?a:b).cl?'#fff6ec':'#2a0a08')}
+
+/* la main sur la terre */
+let main=null;const ray=new T.Raycaster,plan=new T.Plane(new T.Vector3(0,0,1),0),libre=()=>pos0<.12||pos0>4.95;
+function local(e){ray.setFromCamera({x:e.clientX/W*2-1,y:1-e.clientY/Hh*2},cam);if(!ray.ray.intersectPlane(plan,v1))return null;const x=(v1.x-P.position.x)/cur.e,u=(v1.y-(P.position.y-H/2*cur.e))/(H*cur.e);return{x,u}}
+const horsUI=e=>e.target.closest('a,button,label,input,dialog,.panneau,.bande,footer,nav');
+const touche=l=>l&&l.u>-.08&&l.u<1.1&&Math.abs(l.x)<courbe(etat.r,l.u)+.4;
+addEventListener('pointerdown',e=>{if(horsUI(e)||!libre())return;const l=local(e);if(touche(l)){const c=Math.sign(l.x)||1;main={c,u:borne(l.u),d:courbe(etat.r,l.u)-Math.abs(l.x),x:Math.abs(l.x)};document.body.classList.add('tient')}});
+addEventListener('pointermove',e=>{if(main){const l=local(e);if(l){main.x=l.x*main.c;main.u=borne(l.u)}}else if(e.pointerType=='mouse')document.body.classList.toggle('main',!!(libre()&&!horsUI(e)&&scrollY<limite&&touche(local(e))))});
+['pointerup','pointercancel'].forEach(n=>addEventListener(n,()=>{if(main){main=null;document.body.classList.remove('tient');afficher()}}));
+
+lire();Object.assign(cur,cible);let avant=performance.now(),ang=0,monte=calme?1:0,degre='';
+function image(t){requestAnimationFrame(image);const dt=Math.min(.04,(t-avant)/1000);avant=t;if(scrollY>limite)return;const s=t/1000;
+  lire();const k=calme?1:1-Math.exp(-dt*8);CL.forEach(n=>cur[n]=lerp(cur[n],cible[n],k));monte=Math.min(1,monte+dt/1.5);const m=doux(monte);
+  if(main){modeler(main.u,borne(main.x+main.d,.16,1.16),calme?1:1-Math.exp(-dt*11));
+    if(!calme&&Math.random()<.5&&cur.cuit<.5){const a=alea(0,7),q=courbe(vif.r,main.u)*cur.e,y=P.position.y+(main.u-.5)*H*cur.e;goutte(P.position.x+Math.cos(a)*q,y,Math.sin(a)*q,Math.cos(a)*alea(.6,1.6),alea(.3,1.4),Math.sin(a)*alea(.6,1.6),.7,alea(.012,.03),6,'#8f7a6c')}}
+  const kv=calme?1:1-Math.exp(-dt*12);for(let i=0;i<K;i++)vif.r[i]=lerp(vif.r[i],etat.r[i],kv);vif.h=lerp(vif.h,hauteur(),kv);
+  const mb=(1-m)*cur.u;forme(cur.b+mb,cur.c,cur.u*m); // au chargement, la boule monte en pièce
+  const e=cur.e,debout=cur.y+H/2*e,plonge=BN+H/2*e-cur.im*H*e;
+  P.position.set(cur.x,lerp(debout,plonge,cur.ret),0);P.scale.setScalar(e);P.rotation.set(cur.rx,0,cur.ret*Math.PI+cur.rz);axe.position.y=-H/2;
+  if(!calme)ang+=cur.vit*dt;axe.rotation.y=-ang;
+  const tr=1-cur.tour;tour.visible=cur.tour>.02;tour.scale.setScalar(e);v2.set(0,-H/2,0).applyEuler(P.rotation).multiplyScalar(e);tour.position.copy(P.position).add(v2);tour.position.y=lerp(tour.position.y,-6,doux(tr));tour.rotation.copy(P.rotation);girelle.rotation.y=-ang;
+  bac.visible=cur.bac>.02;bac.scale.setScalar(e*1.02);bac.position.set(cur.x,lerp(-5.5,BN,doux(cur.bac)),0);const dedans=cur.ret>.9&&cur.im>0&&cur.bac>.9;
+  ronds.forEach((o,i)=>{const f=(s*.45+i/4)%1,q=dedans?courbe(vif.r,borne(1-cur.im)):.3;o.scale.setScalar(Math.min(1.74,q+.05+f*1.1));o.material.opacity=dedans&&!calme?(1-f)*.5*(q+f*1.1<1.7?1:0):0});
+  if(cur.ret>.95&&cur.em>.5&&cur.im<.02&&cible.bac>.9&&!calme&&Math.random()<.14){const a=alea(0,7),q=courbe(vif.r,1)*e;goutte(cur.x+Math.cos(a)*q,P.position.y-H/2*e,Math.sin(a)*q,0,0,0,.35,.03,9,EMAUX[etat.e][1])}
+  if(cur.chaud>.3&&!calme&&Math.random()<cur.chaud*.55)goutte(cur.x+alea(-1.7,1.7),-2.6,alea(-1.5,1),alea(-.15,.15),alea(1,2.2),0,alea(1.2,2.6),alea(.008,.022),-.25,Math.random()<.5?'#ffb04a':'#ff6a1a');
+  G.forEach((o,i)=>{if(o.t>0){o.t-=dt;o.v.y-=o.g*dt;o.p.addScaledVector(o.v,dt)}const q=o.t>0?o.s*Math.min(1,o.t*4):0;M.makeScale(q,q,q).setPosition(o.p);gouttes.setMatrixAt(i,M)});gouttes.instanceMatrix.needsUpdate=true;
+  U.uH.value=H;U.uEm.value=cur.em;U.uCol.value.lerp(v3c.set(EMAUX[etat.e][1]),calme?1:k*.7);mBain.color.copy(U.uCol.value);U.uChaud.value=cur.chaud;U.uCuit.value=cur.cuit;U.uT.value=s;
+  const nuit=borne(cur.chaud*3);ciel.intensity=lerp(.9,.06,nuit);jour.intensity=lerp(2.6,.05,nuit);mPot.envMapIntensity=lerp(.55,.04,nuit);braise.intensity=cur.chaud*18;braise.position.set(cur.x,-1.6,1.6);
+  jour.position.set(cur.x-4,6.5,4.5);jour.target.position.set(cur.x,-.3,0);
+  const lu=$('#lueur');lu.style.opacity=borne((cur.chaud-.1)*1.1)*(calme?.95:.92+.05*Math.sin(s*7)+.03*Math.sin(s*17));if(cur.chaud>.05){v1.copy(P.position).project(cam);lu.style.setProperty('--lx',(v1.x+1)*50+'%');lu.style.setProperty('--ly',(1-v1.y)*50+'%')}
+  const dg=Math.round(lerp(20,1280,borne((cur.chaud-.12)/.88))/5)*5;const tx=dg.toLocaleString('fr-FR')+' °C';if(tx!=degre)$('#degres').textContent=degre=tx;
+  R.render(S,cam)}
+const v3c=new T.Color;U.uCol.value.set(EMAUX[etat.e][1]);requestAnimationFrame(image)}
+try{scene3d()}catch(e){console.error(e);$('#scene').remove()}
+}
+</script>
+</body>
+</html>

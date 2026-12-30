@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>Tif salon de coiffure</title>
+<meta name="description" content="Tif salon de coiffure">
+<meta property="og:title" content="Tif salon de coiffure">
+<meta property="og:type" content="website">
+<meta property="og:image" content="partage.jpg">
+<meta property="og:locale" content="fr_FR">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="style.css">
+<style>
+:root{--titre:Unbounded;--graisse:800;--corps:Figtree;--ink:#28104a;--fond:#cbb5ff;--papier:#fff;--accent:#28104a;--surAccent:#fff;--bande:#e8371f;--surBande:#fff;--clair:#fff;--ray:0px}
+h2{font-size:clamp(32px,4.5vw,64px);letter-spacing:-.03em}.panneau{border-radius:0}.lignes h3{letter-spacing:-.03em}
+.enseigne{font-size:46vw;top:50vh;color:#fff;letter-spacing:-.06em}.enseigneBas{font-size:40vw;letter-spacing:-.06em;color:#fff}
+.outils{display:flex}.outils button[aria-pressed=true]{background:var(--ink);color:#fff}
+@media(max-width:760px){.enseigne{font-size:40vw;top:20svh}}
+</style></head><body id="haut">
+<canvas id="scene" aria-hidden="true"></canvas>
+<nav><a class="logo" href="#haut">Tif</a><a href="#essai">Essayer une tête</a><a href="#infos">Horaires</a><a class="btn trait" href="#rdv">Rendez-vous</a></nav>
+<main>
+<section class="scene"><h1 class="enseigne">Tif</h1><div class="vue"><div class="txt bas"><p class="accroche">Passez la main dans ses cheveux. Puis prenez les ciseaux, on ne dira rien.</p><div class="actions"><div class="outils trait"><button id="peigne" aria-pressed="true">Peigner</button><button id="ciseaux" aria-pressed="false">Couper</button></div><button class="trait repousse">Tout faire repousser</button></div></div></div></section>
+<section class="scene"><div class="vue"><div class="txt bas"><h2>On regarde d'abord comment ça tombe.</h2><p>Dix minutes à sec, sans blouse ni shampoing. Un épi se comprend avant de se couper.</p></div></div></section>
+<section class="scene"><div class="vue"><div class="txt bas"><h2>Puis on coupe droit.</h2><p>Descendez doucement : la ligne remonte jusqu'à la mâchoire. Vous pouvez remonter si vous changez d'avis, pas nous.</p></div></div></section>
+<section class="scene"><div class="vue"><div class="txt bas"><h2>Les boucles reprennent leur place.</h2><p>Coupées une par une, séchées sans les toucher. Le volume vient de la coupe, pas du produit.</p></div></div></section>
+<section class="scene dernier" id="essai"><div class="vue"><div class="txt panneau droite milieu"><h2>Et sur vous ?</h2>
+<fieldset><legend>Coupe</legend><div class="choix" id="coupes"></div></fieldset><fieldset><legend>Couleur : <span id="nomT"></span></legend><div class="choix rond" id="teintes"></div></fieldset>
+<fieldset><legend><label for="boucle">Boucle</label></legend><input type="range" id="boucle" min="0" max="100" value="15"></fieldset>
+<div class="actions"><a class="btn plein" href="#rdv">Prendre rendez-vous</a><button class="trait repousse">Repousse</button></div></div></div></section>
+</main>
+<script src="entreprise.js"></script><script src="moteur.js"></script>
+<script>
+{
+basDePage({nom:'Tif',titre:'On vous garde un fauteuil.',intro:'Le prix dépend du temps passé, jamais du genre. Si le résultat vous gêne, repassez dans les dix jours.',mode:'lignes',bouton:'Réserver le fauteuil',fermes:[0,1],heures:['10 h 00','11 h 30','14 h 00','16 h 30','18 h 00'],
+ presta:[['Coupe courte','Shampoing, coupe, coiffage. Trente minutes.','32 €'],['Coupe longue','Diagnostic à sec, coupe, séchage. Une heure.','54 €'],['Boucles','Coupe mèche par mèche, séchage au diffuseur.','68 €'],['Couleur','Test d\'allergie 48 heures avant, puis deux heures au bac.','dès 85 €']],
+ infos:'Avant de venir',faq:[['Faut-il venir les cheveux propres ?','Oui, et coiffés comme d\'habitude : c\'est ce qu\'on a besoin de voir.'],['Pourquoi un test avant la couleur ?','Une allergie peut apparaître même après des années. On pose une touche derrière l\'oreille, 48 heures avant.'],['Je peux annuler ?','Jusqu\'à la veille, sans frais.']],
+ horaires:[['Lundi','Fermé',[1]],['Mardi au vendredi','10 h – 20 h',[2,3,4,5]],['Samedi','9 h – 18 h',[6]],['Dimanche','Fermé',[0]]]});
+const TEINTES=[['Rouge vif',['#e8371f','#c9240f','#ff5a3a']],['Encre',['#1d1233','#2e2050','#110a22']],['Blé',['#f3c64c','#e0a92c','#ffdc7a']],['Rose',['#ff6fae','#ee4a92','#ff97c6']],['Menthe',['#35c9a0','#1fa883','#69e2c0']]];
+const COUPES=[['Longue',1,.25],['Au carré',.47,.1],['Courte',.2,.35],['Volume',.55,1]];
+let teinte=0,coupe=0,boucle=.15,outil='peigne';
+$('#coupes').innerHTML=radios('q',COUPES,q=>`<span>${q[0]}</span>`,1);coupe=1;$('#teintes').innerHTML=TEINTES.map((t,i)=>`<label><input type="radio" name="t" id="t${i}" value="${i}" aria-label="${t[0]}" ${i?'':'checked'}><i style="background:${t[1][0]}"></i></label>`).join('');
+const nomT=()=>$('#nomT').textContent=TEINTES[teinte][0].toLowerCase();nomT();
+$('#coupes').onchange=e=>{coupe=+e.target.value;repousse()};$('#teintes').onchange=e=>{teinte=+e.target.value;nomT()};$('#boucle').oninput=e=>boucle=e.target.value/100;
+const mode=m=>{outil=m;$('#peigne').setAttribute('aria-pressed',m=='peigne');$('#ciseaux').setAttribute('aria-pressed',m=='ciseaux')};$('#peigne').onclick=()=>mode('peigne');$('#ciseaux').onclick=()=>mode('ciseaux');
+
+const d=Defilement({x:0,y:0,e:1,long:1,boucle:0,vol:0,vent:0,regard:0},[
+ [0,0,{x:.12,vent:.6,fond:'#cbb5ff',m:{x:0,y:.05,e:.72}}],[0,1,{x:.12,vent:.6,fond:'#cbb5ff',m:{x:0,y:.05,e:.72}}],
+ [1,0,{x:.2,y:.1,e:1.25,vent:1.6,fond:'#ffd84a',m:{x:0,y:-.02,e:.85}}],[1,1,{x:.2,y:.1,e:1.25,vent:1.6,fond:'#ffd84a',m:{x:0,y:-.02,e:.85}}],
+ [2,0,{x:.2,e:1.1,long:1,fond:'#8fe3ff',m:{x:0,y:-.06,e:.8}}],[2,1,{x:.2,e:1.1,long:.47,regard:1,fond:'#8fe3ff',m:{x:0,y:-.06,e:.8}}],
+ [3,0,{x:.2,e:1.1,long:.5,boucle:1,vol:1,fond:'#ff9ec4',m:{x:0,y:-.06,e:.8}}],[3,1,{x:.2,e:1.1,long:.58,boucle:1,vol:1.25,regard:1,fond:'#ff9ec4',m:{x:0,y:-.06,e:.8}}],
+ [4,0,{x:-.17,long:.47,boucle:.15,regard:1,fond:'#cbb5ff',m:{x:0,y:-.22,e:.62}}]],hexa);
+const cv=$('#scene'),x=cv.getContext('2d');let W,H,dpr;
+/* repère de la tête : 0,0 au milieu du visage, 1 = hauteur du crâne */
+const N=13,meches=[],chutes=[];
+for(let i=0;i<380;i++){const av=i%7==0,u=Math.random()*2-1,a=-Math.PI/2+u*(av?.62:1.7);const m={av,a,ep:Math.random(),l:(av?alea(.3,.42):alea(1.55,2.05)),t:i%3,w:alea(.018,.04),ph:alea(0,6),cote:Math.sign(u)||1,coupe:1,p:[]};
+ for(let k=0;k<N;k++)m.p.push({x:Math.cos(a)*.5+m.cote*k*.03,y:Math.sin(a)*.6+k*.1,ox:0,oy:0});m.p.forEach(p=>{p.ox=p.x;p.oy=p.y});meches.push(m)}
+meches.sort((a,b)=>a.av-b.av);
+function repousse(){meches.forEach(m=>m.coupe=1)}$$('.repousse').forEach(b=>b.onclick=repousse);
+let snip=0,sx=-9,sy=-9,vx=0,vy=0,bas=false,ouvert=0,visible=false;const c=d.cur;
+const rep=()=>{const e=Math.min(H*.36,W*(d.petit?.62:.3))*c.e;return{e,cx:W*(.5+c.x),cy:H*(.44+c.y)}};
+const vers=e=>{const r=rep();return[(e.clientX-r.cx)/r.e,(e.clientY-r.cy)/r.e]};
+addEventListener('pointermove',e=>{const [a,b]=vers(e);vx=a-sx;vy=b-sy;if(Math.hypot(vx,vy)>1)vx=vy=0;const px=sx,py=sy;sx=a;sy=b;visible=e.pointerType=='mouse'&&!e.target.closest('a,button,label,input,.panneau,.bande,footer,nav')&&scrollY<d.limite;document.body.style.cursor=visible&&Math.abs(a)<1.4&&Math.abs(b)<1.8?'none':'';if(bas&&outil=='ciseaux')tailler(px,py,a,b)});
+addEventListener('pointerdown',e=>{if(e.target.closest('a,button,label,input,.panneau,.bande,footer,nav'))return;[sx,sy]=vers(e);bas=true;document.body.classList.add('tient');ouvert=1;if(outil=='ciseaux')tailler(sx-.1,sy,sx+.1,sy)});['pointerup','pointercancel'].forEach(n=>addEventListener(n,()=>{bas=false;document.body.classList.remove('tient')}));addEventListener('dragstart',e=>e.preventDefault());
+const coupeSeg=(a,b,p,q)=>{const o=(u,v,w)=>(v[0]-u[0])*(w[1]-u[1])-(v[1]-u[1])*(w[0]-u[0]);return o(a,b,p)*o(a,b,q)<0&&o(p,q,a)*o(p,q,b)<0};
+function tailler(ax,ay,bx,by){ouvert=1;const l=Math.hypot(bx-ax,by-ay)||1,ux=(bx-ax)/l*.05,uy=(by-ay)/l*.05,A=[ax-ux,ay-uy],B=[bx+ux,by+uy];
+ meches.forEach(m=>{for(let k=2;k<N-1;k++){const p=m.p[k],q=m.p[k+1];if(coupeSeg(A,B,[p.x,p.y],[q.x,q.y])){const L=longueur(m),n=k/(N-1);if(L*n<.1)return;{const t=performance.now();if(t-snip>70){snip=t;Son.bruit(5200,.05,.35,3);setTimeout(()=>Son.bruit(3400,.04,.25,3),35)}}chutes.push({t:m.t,w:m.w,vy:0,vx:alea(-.3,.3),r:0,vr:alea(-1.5,1.5),p:m.p.slice(k).map(o=>[o.x,o.y])});m.coupe=Math.max(.06,m.coupe*n);for(let j=N-1;j>0;j--){const f=j*n,i=Math.floor(f),t=f-i,a=m.p[i],b=m.p[Math.min(N-1,i+1)];m.p[j]={x:lerp(a.x,b.x,t),y:lerp(a.y,b.y,t),ox:lerp(a.x,b.x,t),oy:lerp(a.y,b.y,t)}}return}}});while(chutes.length>260)chutes.shift()}
+const longueur=m=>m.l*(m.av?Math.min(1,.55+c.long*.5):c.long)*m.coupe;
+function pas(dt,s){const vent=c.vent*Math.sin(s*.9)*.5+c.vent*.25,g=5.2;
+ meches.forEach(m=>{const seg=longueur(m)*(1-.25*c.boucle)/(N-1),rx=Math.cos(m.a)*.52,ry=Math.sin(m.a)*.62-.02;m.p[0].x=rx;m.p[0].y=ry;
+  for(let k=1;k<N;k++){const p=m.p[k],nx=p.x+(p.x-p.ox)*.94,ny=p.y+(p.y-p.oy)*.94;p.ox=p.x;p.oy=p.y;const f=k/N,haut=1-f;
+   let fx=vent*f*1.4*(1+.5*Math.sin(s*2+m.ph))+m.cote*(haut*(m.av?.15:2.2)+(m.av?0:c.vol*(2.6*haut+.9))),fy=g*(1-c.vol*.35)-(m.av?0:haut*c.vol*2);
+   const dx=p.x-sx,dy=p.y-sy,q=dx*dx+dy*dy;if(visible||bas)if(q<.07&&outil=='peigne'){const w=(1-q/.07);p.ox-=borne(vx,-.12,.12)*w*.35;p.oy-=borne(vy,-.12,.12)*w*.35}
+   p.x=nx+fx*dt*dt;p.y=ny+fy*dt*dt}
+  for(let it=0;it<3;it++)for(let k=1;k<N;k++){const a=m.p[k-1],b=m.p[k];let dx=b.x-a.x,dy=b.y-a.y,l=Math.hypot(dx,dy)||1e-6,df=(l-seg)/l;if(k==1){b.x-=dx*df;b.y-=dy*df}else{dx*=df*.5;dy*=df*.5;a.x+=dx;a.y+=dy;b.x-=dx;b.y-=dy}
+   // les mèches glissent autour du visage, et reposent sur les épaules
+   if(m.av)continue;const et=Math.min(1,k/3.5),RX=.5+et*(m.ep*.3-.09),RY=.66+m.ep*.05,ex=b.x/RX,ey=b.y/RY,q=ex*ex+ey*ey;if(b.y<.62&&q<1&&q>0){const k2=1/Math.sqrt(q);b.x=lerp(b.x,ex*k2*RX,.6);b.y=lerp(b.y,ey*k2*RY,.6)}else if(b.y>=.62){const large=RX*(.74+.3*m.ep);if(Math.abs(b.x)<large)b.x=lerp(b.x,m.cote*large,.2)}}});
+ chutes.forEach(q=>{q.vy+=5*dt;q.p.forEach(p=>{p[0]+=q.vx*dt;p[1]+=q.vy*dt})});for(let i=chutes.length;i--;)if(chutes[i].p[0][1]>3)chutes.splice(i,1)}
+const teintes=[[0,0,0],[0,0,0],[0,0,0]].map((_,i)=>hexa(TEINTES[0][1][i]));
+function ligne(pts){x.beginPath();x.moveTo(...pts[0]);for(let k=1;k<pts.length-1;k++)x.quadraticCurveTo(pts[k][0],pts[k][1],(pts[k][0]+pts[k+1][0])/2,(pts[k][1]+pts[k+1][1])/2);x.lineTo(...pts[pts.length-1]);x.stroke()}
+function tracer(m){const L=longueur(m),bo=c.boucle,tours=4+L*6,n=bo>.05?34:N,pts=[];for(let k=0;k<n;k++){const f=k/(n-1)*(N-1),i=Math.min(N-2,f|0),t=f-i,a=m.p[i],b=m.p[i+1],dx=b.x-a.x,dy=b.y-a.y,l=Math.hypot(dx,dy)||1,o=Math.sin(k/(n-1)*tours*2.2+m.ph)*.075*bo*Math.min(1,k/6);pts.push([lerp(a.x,b.x,t)-dy/l*o,lerp(a.y,b.y,t)+dx/l*o])}
+ x.strokeStyle=`rgb(${teintes[m.t].map(Math.round)})`;x.lineWidth=m.w;ligne(pts)}
+const oval=(a,b,r,q,f,rot=0)=>{x.fillStyle=f;x.beginPath();x.ellipse(a,b,r,q,rot,0,7);x.fill()};
+function visage(s){const peau='#ffc7a0',om='#f2a57c',cl=Math.sin(s*.7)>.985?0:1;
+ x.fillStyle=om;x.beginPath();x.moveTo(-.17,.4);x.lineTo(-.19,.95);x.lineTo(.19,.95);x.lineTo(.17,.4);x.fill();
+ x.fillStyle='#fff';x.beginPath();x.moveTo(-1.05,2.6);x.bezierCurveTo(-1.02,1.1,-.6,1.02,-.2,.88);x.quadraticCurveTo(0,1.06,.2,.88);x.bezierCurveTo(.6,1.02,1.02,1.1,1.05,2.6);x.fill();
+ x.strokeStyle='#28104a';x.lineWidth=.018;x.beginPath();x.moveTo(-.2,.88);x.quadraticCurveTo(0,1.08,.2,.88);x.stroke();
+ oval(-.47,.08,.075,.12,om);oval(.47,.08,.075,.12,om);
+ x.fillStyle=peau;x.beginPath();x.moveTo(-.46,-.15);x.bezierCurveTo(-.47,.45,-.22,.66,0,.66);x.bezierCurveTo(.22,.66,.47,.45,.46,-.15);x.bezierCurveTo(.44,-.72,-.44,-.72,-.46,-.15);x.fill();
+ oval(-.27,.24,.09,.055,'#ff9a86');oval(.27,.24,.09,.055,'#ff9a86');
+ const rx=borne(sx*.03,-.03,.03),ry=borne(sy*.02,-.02,.025);x.lineCap='round';
+ [-1,1].forEach(q=>{if(cl){oval(q*.19,.07,.075,.062,'#fff');oval(q*.19+rx,.07+ry,.036,.044,'#28104a');oval(q*.19+rx+.012,.055+ry,.011,.011,'#fff')}x.strokeStyle='#28104a';x.lineWidth=.022;x.beginPath();x.arc(q*.19,.09,.085,Math.PI*1.12,Math.PI*1.88);x.stroke();x.lineWidth=.03;x.beginPath();x.moveTo(q*.1,-.09-.03*c.regard);x.quadraticCurveTo(q*.19,-.14-.05*c.regard,q*.29,-.08-.03*c.regard);x.stroke()});
+ x.lineWidth=.02;x.strokeStyle=om;x.beginPath();x.moveTo(.0,.1);x.quadraticCurveTo(.06,.25,-.02,.27);x.stroke();
+ x.fillStyle='#d3203f';x.beginPath();x.moveTo(-.12,.41-.02*c.regard);x.quadraticCurveTo(-.04,.37,0,.395);x.quadraticCurveTo(.04,.37,.12,.41-.02*c.regard);x.quadraticCurveTo(0,.5+.06*c.regard,-.12,.41-.02*c.regard);x.fill();
+ oval(-.48,.25,.03,.03,'#ffd84a');oval(.48,.25,.03,.03,'#ffd84a')}
+function outilDessin(){if(!visible)return;x.save();x.translate(sx,sy);x.lineCap='round';if(outil=='peigne'){x.rotate(-.35);x.fillStyle='#28104a';x.fillRect(-.02,-.03,.44,.07);for(let i=0;i<11;i++)x.fillRect(i*.039-.015,.03,.018,.13)}else{const o=.12+.3*ouvert;[-1,1].forEach(q=>{x.save();x.rotate(-Math.PI/2.6+q*o);x.fillStyle='#fff';x.strokeStyle='#28104a';x.lineWidth=.012;x.beginPath();x.moveTo(-.0,-.02);x.lineTo(.3,0);x.lineTo(0,.025);x.closePath();x.fill();x.stroke();x.lineWidth=.03;x.strokeStyle='#28104a';x.beginPath();x.moveTo(0,0);x.lineTo(-.17,0);x.stroke();x.beginPath();x.arc(-.24,q*.01,.07,0,7);x.stroke();x.restore()})}x.restore()}
+const taille=()=>{W=innerWidth;H=innerHeight;dpr=Math.min(devicePixelRatio,2);cv.width=W*dpr;cv.height=H*dpr};taille();addEventListener('resize',taille);
+let av=performance.now(),reste=0;const temps=1/60;
+function dessin(t,forcer){const s=t/1000,r=rep();x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,W,H);x.setTransform(r.e*dpr,0,0,r.e*dpr,r.cx*dpr,r.cy*dpr);x.lineCap='round';x.lineJoin='round';
+ if(longueur(meches[0])>0)oval(0,-.1,.5,.56,`rgb(${teintes[1].map(Math.round)})`);meches.forEach(m=>{if(!m.av&&m.t!=2)tracer(m)});visage(s);meches.forEach(m=>{if(!m.av&&m.t==2)tracer(m)});meches.forEach(m=>{if(m.av)tracer(m)});
+ chutes.forEach(q=>{x.strokeStyle=`rgb(${teintes[q.t].map(Math.round)})`;x.lineWidth=q.w;if(q.p.length>1)ligne(q.p)});outilDessin()}
+let premier=true;
+function image(t){requestAnimationFrame(image);const dt=Math.min(.05,(t-av)/1000);av=t;if(scrollY>d.limite)return;d.lire();if(d.pos>3.5){d.cible.long=COUPES[coupe][1];d.cible.boucle=coupe==3?Math.max(boucle,.8):boucle;d.cible.vol=COUPES[coupe][2]}d.suivre(dt);
+ teintes.forEach((q,i)=>{const b=hexa(TEINTES[teinte][1][i]);q.forEach((v,k)=>q[k]=lerp(v,b[k],calme?1:.08))});ouvert=lerp(ouvert,bas?.1:.5,.2);
+ if(premier){for(let i=0;i<150;i++)pas(temps,i/60);premier=false}else if(calme){for(let i=0;i<4;i++)pas(temps,0)}else{reste+=dt;while(reste>temps){pas(temps,t/1000);reste-=temps}}vx*=.8;vy*=.8;dessin(t)}
+requestAnimationFrame(image);
+}
+</script></body></html>

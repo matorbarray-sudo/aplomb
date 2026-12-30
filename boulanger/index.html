@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>Quatre Heures boulangerie</title>
+<meta name="description" content="Quatre Heures boulangerie">
+<meta property="og:title" content="Quatre Heures boulangerie">
+<meta property="og:type" content="website">
+<meta property="og:image" content="partage.jpg">
+<meta property="og:locale" content="fr_FR">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="style.css">
+<style>
+:root{--titre:Shrikhand;--corps:Karla;--ink:#2b1230;--fond:#ffb199;--papier:#fff8ee;--accent:#b5410f;--bande:#232a63;--surBande:#fff3df;--clair:#fff3df;--ray:99px}
+body{font-size:18px}.panneau{border-radius:34px}.cartes label>div{border-radius:30px}
+.enseigne,.enseigneBas{font-size:12.1vw}.enseigne{color:#fff8ee}.enseigneBas{color:#fff8ee}
+#heure{position:fixed;z-index:4;right:max(4vw,16px);bottom:max(4vh,20px);font-size:clamp(34px,4.6vw,68px);pointer-events:none}
+@media(max-width:760px){#heure{top:66px;bottom:auto;font-size:30px}}
+</style></head><body id="haut">
+<canvas id="scene" aria-hidden="true"></canvas>
+<nav><a class="logo" href="#haut">Quatre Heures</a><a href="#signer">Signer un pain</a><a href="#infos">Horaires</a><a class="btn trait" href="#rdv">Commander</a></nav>
+<div id="heure" class="gros">7 h 00</div>
+<main>
+<section class="scene"><h1 class="enseigne">Quatre Heures</h1><div class="vue"><div class="txt bas"><p class="accroche">Le pain de sept heures commence quand la rue dort encore.</p><div class="actions"><a class="btn plein" href="#signer">Signer mon pain</a><a class="btn trait" href="#rdv">Commander</a></div></div></div></section>
+<section class="scene"><div class="vue"><div class="txt bas"><h2>Quatre heures. Farine, eau, sel.</h2><p>Et le levain nourri la veille. On pétrit doucement, puis on ne touche plus à rien.</p></div></div></section>
+<section class="scene"><div class="vue"><div class="txt bas"><h2>Elle respire toute seule.</h2><p>La pâte double de volume pendant que le four monte. C'est là que se fait le goût.</p></div></div></section>
+<section class="scene" id="signer"><div class="vue"><div class="txt bas"><h2>À vous la lame.</h2><p>Tracez vos entailles directement sur la pâte. Chaque boulanger a sa signature, elle s'ouvrira à la cuisson.</p><div class="actions"><button class="trait" id="efface">Effacer</button><button class="trait" id="epi">Faire un épi</button></div></div></div></section>
+<section class="scene"><div class="vue"><div class="txt bas"><h2>Quarante minutes à 250 °C.</h2><p>La croûte se fige, vos entailles s'écartent. Si ça chante en sortant du four, c'est réussi.</p></div></div></section>
+<section class="scene dernier"><div class="vue"><div class="txt panneau droite milieu"><h2>Il est à votre nom.</h2>
+<fieldset><legend>Pain : <span id="nomPain"></span></legend><div class="choix" id="pains"></div></fieldset>
+<fieldset><legend><label for="cuisson">Cuisson : <span id="nomCuisson"></span></label></legend><input type="range" id="cuisson" min="55" max="115" value="88"></fieldset>
+<div class="actions" style="align-items:center"><span class="gros" id="prixPain" style="font-size:38px"></span><a class="btn plein" href="#rdv">Le réserver</a></div><small class="fictif">Boulangerie fictive : rien ne sera débité.</small></div></div></section>
+</main>
+<script src="../three.min.js"></script><script src="entreprise.js"></script><script src="moteur.js"></script>
+<script>
+{
+basDePage({nom:'Quatre Heures',titre:'Gardez-moi le mien.',intro:'Commandé la veille avant 18 heures, il vous attend au comptoir, encore tiède si vous venez tôt.',mode:'cartes',bouton:'Mettre de côté',fermes:[1],heures:['7 h 00','8 h 30','12 h 00','17 h 30'],
+ presta:[['La miche','Un kilo, levain naturel, croûte épaisse. Se garde cinq jours.','6,80 €'],['La baguette','Fermentée une nuit entière, farine de meule.','1,40 €'],['Le petit déjeuner','Une baguette, quatre croissants, un pot de confiture.','11 €'],['Le pain signé','Vos entailles, reproduites à la lame par le boulanger.','9 €']],
+ infos:'Au comptoir',faq:[['Vos pains contiennent-ils du gluten ?','Oui, tous. Le fournil travaille le blé et le seigle, nous ne pouvons pas garantir un pain sans traces.'],['Comment garder une miche ?','Dans un torchon, côté coupé contre la planche. Jamais au réfrigérateur.'],['Peut-on voir le fournil ?','Il est derrière la vitre du comptoir. Avant sept heures, frappez doucement.']],
+ horaires:[['Lundi','Fermé',[1]],['Mardi au samedi','7 h – 19 h 30',[2,3,4,5,6]],['Dimanche','7 h – 13 h',[0]]]});
+const PAINS=[['Miche',6.8,1.42,1.42,1],['Bâtard',4.2,1.85,1.05,.86],['Baguette',1.4,2.5,.5,.48]];let pain=0,cuit=.88;
+$('#pains').innerHTML=radios('n',PAINS,p=>`<span>${p[0]}</span>`);
+const affiche=()=>{$('#nomPain').textContent=PAINS[pain][0].toLowerCase();$('#prixPain').textContent=PAINS[pain][1].toLocaleString('fr-FR',{minimumFractionDigits:2})+' €';$('#nomCuisson').textContent=cuit<.75?'pas trop cuit':cuit<1?'bien doré':'très cuit'};
+$('#pains').onchange=e=>{pain=+e.target.value;affiche()};$('#cuisson').oninput=e=>{cuit=e.target.value/100;affiche()};affiche();
+const NUIT='#1a2050',BLEU='#2c3a86',AUBE='#8a5fa8',ROSE='#ffb199';
+const A=Scene3D({env:'#a08a86',reflet:'#c78',oeil:[0,4.6,8.6],vise:[0,.1,0],base:{leve:1,boule:0,cuit:0,four:0,h:7,prise:0,forme:0},poses:[
+ [0,0,{x:1.3,y:-.55,e:1.12,rx:.18,cuit:.9,fond:ROSE,m:{x:0,y:.1,e:.72}}],[0,1,{x:1.3,y:-.55,e:1.12,rx:.18,cuit:.9,fond:ROSE,m:{x:0,y:.1,e:.72}}],
+ [1,0,{x:1.7,y:-.5,e:.95,boule:1,leve:0,h:4,cl:1,fond:NUIT,m:{x:0,y:.5,e:.7}}],[1,1,{x:1.7,y:-.5,e:.95,boule:1,leve:.1,h:4.2,cl:1,fond:NUIT,m:{x:0,y:.5,e:.7}}],
+ [2,0,{x:1.6,y:-.5,e:1.05,boule:1,leve:.1,h:4.3,cl:1,fond:BLEU,m:{x:0,y:.5,e:.7}}],[2,1,{x:1.6,y:-.5,e:1.05,boule:.35,leve:1.1,h:5.7,cl:1,fond:BLEU,m:{x:0,y:.5,e:.7}}],
+ [3,0,{x:1.65,y:-.2,e:1.25,rx:.62,prise:1,h:6,cl:1,fond:AUBE,m:{x:0,y:.7,e:.84}}],[3,1,{x:1.65,y:-.2,e:1.25,rx:.62,prise:1,h:6.1,cl:1,fond:AUBE,m:{x:0,y:.7,e:.84}}],
+ [4,0,{x:1.65,y:-.3,e:1.2,rx:.35,four:1,h:6.15,cl:1,fond:'#3a0d10',m:{x:0,y:.65,e:.8}}],[4,1,{x:1.65,y:-.3,e:1.2,rx:.35,cuit:1,four:1,h:6.9,cl:1,fond:'#3a0d10',m:{x:0,y:.65,e:.8}}],
+ [5,0,{x:-1.7,y:-.5,e:1.08,rx:.28,cuit:1,forme:1,h:7,fond:ROSE,m:{x:0,y:1.35,e:.56}}]]});
+const {T,S,P,cur:c}=A;
+/* entailles : un dessin dans un canevas, lu par la matière du pain */
+const cv=document.createElement('canvas');cv.width=cv.height=1024;const x2=cv.getContext('2d'),tex=new T.CanvasTexture(cv);tex.anisotropy=8;let defaut=true;
+const vide=()=>{x2.fillStyle='#000';x2.fillRect(0,0,1024,1024);tex.needsUpdate=true};
+function trait(a,b){for(const [l,al] of [[46,.14],[32,.3],[18,.9]]){x2.strokeStyle=`rgba(255,255,255,${al})`;x2.lineWidth=l;x2.lineCap='round';x2.beginPath();x2.moveTo(...a);x2.lineTo(...b);x2.stroke()}tex.needsUpdate=true}
+function courbeT(p,q,r){let a=p;for(let i=1;i<=24;i++){const t=i/24,b=[0,1].map(k=>(1-t)**2*p[k]+2*t*(1-t)*q[k]+t*t*r[k]);trait(a,b);a=b}}
+function epi(){vide();courbeT([512,150],[540,520],[512,880]);for(let i=0;i<5;i++){const y=250+i*120;courbeT([555,y+70],[640,y+20],[730-Math.abs(i-2)*22,y-40]);courbeT([469,y+70],[384,y+20],[294+Math.abs(i-2)*22,y-40])}}epi();
+$('#efface').onclick=()=>{defaut=false;vide()};$('#epi').onclick=()=>{defaut=true;epi()};
+/* le pain : une calotte en grille polaire, plus un dessous */
+function calotte(NR,NT){const pos=[],uv=[],idx=[];for(let i=0;i<=NR;i++)for(let j=0;j<=NT;j++){const r=i/NR,t=j/NT*Math.PI*2,q=Math.sin(r*Math.PI/2),h=i==NR?0:Math.pow(Math.max(0,1-Math.pow(q,2.7)),.5);pos.push(Math.cos(t)*q,h,Math.sin(t)*q);uv.push(.5+Math.cos(t)*q*.5,.5-Math.sin(t)*q*.5)}
+for(let i=0;i<NR;i++)for(let j=0;j<NT;j++){const a=i*(NT+1)+j,b=a+NT+1;idx.push(a,a+1,b,b,a+1,b+1)}
+const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();return g}
+const g=calotte(260,300);
+const U={uCuit:{value:0},uF:{value:0},uE:{value:tex}},mp=A.mat('#fff',{roughness:.7,bumpMap:tex,bumpScale:-3,envMapIntensity:.4});
+mp.onBeforeCompile=s=>{Object.assign(s.uniforms,U);
+ s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nuniform sampler2D uE;uniform float uCuit;varying vec3 vP;').replace('#include <begin_vertex>','#include <begin_vertex>\nvP=position;float en=texture2D(uE,uv).r;transformed.y-=en*(.07-.02*uCuit);transformed.y+=smoothstep(.04,.2,en)*(1.-smoothstep(.2,.6,en))*.05*uCuit;');
+ s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
+uniform sampler2D uE;uniform float uCuit,uF;varying vec3 vP;
+float ha(vec3 p){p=fract(p*.3183+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
+float br(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(ha(i),ha(i+vec3(1,0,0)),f.x),mix(ha(i+vec3(0,1,0)),ha(i+vec3(1,1,0)),f.x),f.y),mix(mix(ha(i+vec3(0,0,1)),ha(i+vec3(1,0,1)),f.x),mix(ha(i+vec3(0,1,1)),ha(i+vec3(1,1,1)),f.x),f.y),f.z);}`)
+ .replace('#include <color_fragment>',`#include <color_fragment>
+{float en=texture2D(uE,vBumpMapUv).r,n=br(vP*5.)*.6+br(vP*17.)*.4,k=uCuit*(.72+.3*vP.y+.35*(n-.5));
+vec3 pate=vec3(.93,.84,.70),c1=vec3(.80,.47,.16),c2=vec3(.45,.17,.045),c3=vec3(.16,.05,.02);
+vec3 cr=mix(pate,c1,smoothstep(.05,.45,k));cr=mix(cr,c2,smoothstep(.45,.95,k));cr=mix(cr,c3,smoothstep(1.05,1.4,k));
+cr=mix(cr,c3,smoothstep(.05,.2,en)*(1.-smoothstep(.2,.5,en))*.7*uCuit);
+vec3 mie=mix(vec3(.86,.73,.55),vec3(.93,.70,.38),uCuit);cr=mix(cr,mie*(.85+.3*br(vP*24.)),smoothstep(.35,.75,en));
+float far=smoothstep(.5,.72,br(vP*vec3(3.,8.,3.)+3.)*.6+br(vP*40.)*.4)*(1.-smoothstep(.1,.4,en));cr=mix(cr,vec3(.97,.94,.88),far*.75);
+diffuseColor.rgb=cr;totalEmissiveRadiance;}`)
+ .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=vec3(.9,.22,.03)*uF*(.10+.25*(1.-vP.y));')};
+mp.onBeforeCompile=(f=>s=>{f(s);s.fragmentShader=s.fragmentShader.replace('totalEmissiveRadiance;}','}')})(mp.onBeforeCompile);
+const loaf=A.mesh(g,mp),cale=new T.Mesh(calotte(40,64),new T.MeshBasicMaterial({visible:false})),table=(loaf.add(cale),A.mesh(new T.CylinderGeometry(2.35,2.35,.16,80),A.mat('#d9a066',{roughness:.7}),P,0,-.1,0));
+{const l=A.mat('#c08a52',{roughness:.8});for(let i=-3;i<=3;i++){const z=i*.6,w=2*Math.sqrt(2.3**2-z*z);A.mesh(new T.BoxGeometry(w,.004,.018),l,P,0,-.018,z).castShadow=false}}
+const four=new T.PointLight('#ff7420',0,12,1.1);S.add(four);
+const F=A.particules(220),lame=A.groupe(S);A.mesh(new T.CylinderGeometry(.05,.05,.9,16),A.mat('#b5410f'),lame,0,.75,0);A.mesh(A.boite(.16,.34,.02,.01),A.mat('#eef',{metalness:.9,roughness:.2}),lame,0,.16,0);lame.rotation.z=-.5;lame.visible=false;
+let der=null,ici=null;const touche=e=>A.vise(e).intersectObject(cale)[0];
+A.prise(e=>{if(c.prise<.6)return false;const h=touche(e);if(!h)return false;if(defaut){defaut=false;vide()}der=[h.uv.x*1024,(1-h.uv.y)*1024];trait(der,der);return true},e=>{const h=touche(e);if(!h){der=null;return}const p=[h.uv.x*1024,(1-h.uv.y)*1024];if(der)trait(der,p);if(Math.random()<.4)Son.bruit(2600,.07,.12,.8);der=p;ici=h.point});
+addEventListener('pointermove',e=>{ici=null;if(c.prise>.6&&!A.horsUI(e)&&e.pointerType=='mouse'){const h=touche(e);ici=h?.point||null}document.body.style.cursor=ici?'none':''});
+const f=[1.42,1.42,1];let ht='';
+A.lancer((dt,s)=>{const m=A.souris,b=calme?0:1;P.rotation.y=(c.prise>.5?0:.35+Math.sin(s*.25)*.25*b)+m.x*.12*(1-c.prise);
+ const q=PAINS[pain];[2,3,4].forEach((k,i)=>f[i]=lerp(f[i],c.forme>.5?q[k]:PAINS[0][k],calme?1:1-Math.exp(-dt*7)));
+ const v=.62+.38*c.leve,res=1+Math.sin(s*1.6)*.012*b*(1-c.cuit),bo=c.boule;loaf.scale.set(lerp(f[0],1.05,bo)*v*res,lerp(f[2]*(.82+.18*c.cuit),1.25,bo)*v*res,lerp(f[1],1.05,bo)*v*res);
+ U.uCuit.value=c.cuit*lerp(.9,c.forme>.5?cuit:.9,1);U.uF.value=c.four*(.8+.2*Math.sin(s*6)*b);mp.bumpScale=-3*(1-bo);
+ const n=borne((7-c.h)/3);A.jour.intensity=lerp(2.6,1.1,n)*(1-c.four*.75);A.jour.color.set('#fff').lerp(new T.Color('#8fa4ff'),n*(1-c.four));A.ciel.intensity=lerp(1,.45,n)*(1-c.four*.6);four.intensity=c.four*34;four.position.set(c.x,1.6,-2.4);A.jour.target.position.set(c.x,0,0);A.jour.position.set(c.x-4,6,3.5);
+ lame.visible=!!ici;if(ici)lame.position.lerp(ici,1);
+ if(!calme){if(c.boule>.6&&Math.random()<.5)F.jet([c.x+alea(-1.8,1.8),alea(1.6,2.6),alea(-1,1)],[alea(-.1,.1),-.2,0],2.6,alea(.006,.02),.15);if(c.cuit>.3&&c.four>.5&&Math.random()<.12)Son.bruit(alea(1800,5200),.025,.35,4);if(c.four>.6&&Math.random()<.4)F.jet([c.x+alea(-2,2),-1.4,alea(-1,1)],[alea(-.2,.2),alea(.8,1.8),0],1.8,alea(.008,.02),-.3,'#ff9a3c')}F.pas(calme?0:dt);
+ const mn=Math.round(c.h*60/5)*5,h=Math.floor(mn/60)+' h '+String(mn%60).padStart(2,'0');if(h!=ht)$('#heure').textContent=ht=h;$('#heure').style.opacity=A.d.pos>4.6||A.d.pos<.4?0:1});
+}
+</script></body></html>

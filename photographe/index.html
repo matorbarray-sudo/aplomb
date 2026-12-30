@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>Contre-jour photographe</title>
+<meta name="description" content="Contre-jour photographe">
+<meta property="og:title" content="Contre-jour photographe">
+<meta property="og:type" content="website">
+<meta property="og:image" content="partage.jpg">
+<meta property="og:locale" content="fr_FR">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="style.css">
+<style>
+:root{--titre:"Big Shoulders Display";--graisse:800;--corps:Archivo;--ink:#17090b;--fond:#e5182d;--papier:#fff;--accent:#17090b;--surAccent:#fff;--bande:#17090b;--surBande:#fff;--clair:#fff;--ray:4px}
+h2{font-size:clamp(46px,7vw,104px);line-height:.88}h3{font-size:34px;line-height:1}.panneau h2{font-size:clamp(38px,4vw,58px)}
+.enseigne,.enseigneBas{font-size:22vw;line-height:.8}.enseigne{color:#fff;top:42vh}.enseigneBas{color:#fff}
+#ouv{font-size:clamp(76px,13vw,200px);line-height:.85;font-variant-numeric:tabular-nums}
+#viseur{position:fixed;z-index:3;left:0;top:0;pointer-events:none;border:2px solid #fff;opacity:0;box-shadow:0 0 0 1px #0004}#viseur::before,#viseur::after{content:"";position:absolute;background:#fff}#viseur::before{left:50%;top:calc(50% - 11px);width:2px;height:22px}#viseur::after{top:50%;left:calc(50% - 11px);height:2px;width:22px}
+#flash{position:fixed;inset:0;z-index:4;background:#fff;opacity:0;pointer-events:none}
+#planche{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:#17090b;padding:16px 8px;width:100%;background-image:radial-gradient(circle,#fff 0 3px,transparent 3.5px),radial-gradient(circle,#fff 0 3px,transparent 3.5px);background-size:16px 16px,16px 16px;background-repeat:repeat-x;background-position:0 0,0 100%}
+#planche img,#planche span{display:block;width:100%;aspect-ratio:3/2;object-fit:cover;background:#3a2a2c}
+@media(max-width:760px){.enseigne{top:19svh}}
+#rdv .plein{background:#e5182d}
+</style></head><body id="haut">
+<canvas id="scene" aria-hidden="true"></canvas><div id="viseur"></div><div id="flash"></div>
+<nav><a class="logo" href="#haut">Contre-jour</a><a href="#cadrer">Cadrer</a><a href="#infos">Horaires</a><a class="btn trait" href="#rdv">Réserver</a></nav>
+<main>
+<section class="scene"><h1 class="enseigne">Contre-jour</h1><div class="vue"><div class="txt bas"><p class="accroche">Une photographe, une lumière, et le temps d'attendre la bonne.</p><div class="actions"><button class="plein declic">Déclencher</button><a class="btn trait" href="#rdv">Réserver une séance</a></div></div></div></section>
+<section class="scene"><div class="vue"><div class="txt bas"><h2>Du verre, du vide, du temps.</h2><p>Des lentilles pour redresser la lumière. Le reste se passe entre vous et la personne derrière.</p></div></div></section>
+<section class="scene"><div class="vue"><div class="txt bas"><div class="gros" id="ouv">f/16</div><h2>Ouvrez grand.</h2><p>Plus le diaphragme s'ouvre, plus le fond disparaît. Il ne reste que le regard.</p></div></div></section>
+<section class="scene" id="cadrer"><div class="vue"><div class="txt bas"><h2>À vous de cadrer.</h2><p>Bougez pour déplacer la lumière et le cadre, cliquez pour déclencher. Vos photos vous attendent plus bas.</p><div class="actions"><button class="plein declic">Déclencher</button></div></div></div></section>
+<section class="scene dernier"><div class="vue"><div class="txt panneau droite milieu"><h2>Votre planche-contact</h2><div id="planche"></div><p id="etatP"></p><fieldset><legend>Tirage</legend><div class="choix" id="filtres"></div></fieldset><div class="actions"><button class="plein declic">Encore une</button><a class="btn trait" href="#rdv">Réserver une séance</a></div><small><span class="fictif">Photographe fictive. </span>Vos images restent dans cette page.</small></div></div></section>
+</main>
+<script src="../three.min.js"></script><script src="entreprise.js"></script><script src="moteur.js"></script>
+<script>
+{
+basDePage({nom:'Contre-jour',titre:'On fixe une date.',intro:'On se parle toujours vingt minutes avant de sortir l\'appareil. Les images sont livrées en deux semaines.',mode:'cartes',bouton:'Demander cette date',fermes:[0,1],heures:['10 h 00','14 h 00','Fin de journée'],
+ presta:[['Portrait','Une heure en studio ou chez vous, dix images retouchées.','190 €'],['Famille','Dehors, une heure trente, trente images.','260 €'],['Mariage','Des préparatifs à la première danse, quatre cents images.','1 850 €'],['Entreprise','Équipe, lieux et gestes, en demi-journée.','620 €']],
+ infos:'Avant la séance',faq:[['Je ne suis pas photogénique.','Presque tout le monde le dit. Les vingt premières photos servent à l\'oublier, on ne les garde pas.'],['Comment s\'habiller ?','Comme un jour où vous vous sentez bien. Évitez les rayures très fines, qui vibrent à l\'image.'],['Publiez-vous les photos ?','Jamais sans votre accord écrit, donné image par image.']],
+ horaires:[['Lundi','Fermé',[1]],['Mardi au vendredi','10 h – 19 h',[2,3,4,5]],['Samedi','Sur rendez-vous',[6]],['Dimanche','Fermé',[0]]]});
+const FI=[['Couleur','none'],['Noir et blanc','grayscale(1) contrast(1.25)'],['Chambre rouge','grayscale(1) sepia(1) saturate(6) hue-rotate(-50deg) contrast(1.1)']];let fi=0,photos=[];
+$('#filtres').innerHTML=radios('f',FI,q=>`<span>${q[0]}</span>`);$('#filtres').onchange=e=>{fi=+e.target.value;planche()};
+const planche=()=>{$('#planche').innerHTML=Array.from({length:6},(_,i)=>photos[i]?`<img src="${photos[i]}" alt="Prise ${i+1}" style="filter:${FI[fi][1]}">`:'<span></span>').join('');$('#etatP').textContent=photos.length?photos.length+(photos.length>1?' prises.':' prise.')+' Les plus récentes remplacent les anciennes.':'Encore vierge : visez la nature morte et déclenchez.'};planche();
+const RO='#e5182d',A=Scene3D({env:'#8b8f96',reflet:'#a88',oeil:[0,1.2,9.6],ombre:4,base:{ex:0,iris:.5,nat:0,zoom:0},poses:[
+ [0,0,{x:1.35,y:-.75,e:.98,ry:-.45,rx:.05,fond:RO,cl:1,m:{x:0,y:.2,e:.62}}],[0,1,{x:1.35,y:-.75,e:.98,ry:-.45,rx:.05,fond:RO,cl:1,m:{x:0,y:.2,e:.62}}],
+ [1,0,{x:1.2,y:.4,e:.85,ry:-.9,ex:0,fond:'#ffffff',m:{x:0,y:1,e:.5}}],[1,1,{x:.95,y:.7,e:.8,ry:-1.12,rx:.12,ex:1,fond:'#ffffff',m:{x:.72,y:1,e:.36}}],
+ [2,0,{x:2.1,y:.1,e:1.75,iris:.04,zoom:1,fond:'#17090b',cl:1,m:{x:0,y:1,e:1.25}}],[2,1,{x:2.1,y:.1,e:1.75,iris:1,zoom:1,fond:'#17090b',cl:1,m:{x:0,y:1,e:1.25}}],
+ [3,0,{x:1.4,y:-1.2,e:1.05,nat:1,fond:'#ffb9c8',m:{x:0,y:-.1,e:.66}}],[3,1,{x:1.4,y:-1.2,e:1.05,nat:1,fond:'#ffb9c8',m:{x:0,y:-.1,e:.66}}],
+ [4,0,{x:-1.7,y:-1.25,e:1,nat:1,fond:'#ffb9c8',m:{x:0,y:.75,e:.5}}]]});
+const {T,S,P,cur:c}=A,noir=A.mat('#1b1c20',{roughness:.62}),mat=A.mat('#0e0f12',{roughness:.45}),chr=A.mat('#eceff2',{metalness:.95,roughness:.17,envMapIntensity:1.05}),rouge=A.mat('#e5182d',{clearcoat:1,roughness:.3}),V=(o=.35,k='#bcd8ff')=>A.mat(k,{transparent:true,opacity:o,roughness:.02,clearcoat:1,envMapIntensity:1.6,depthWrite:false});
+const app=A.groupe(),cyz=(a,b,l,m,z,par,x=0,y=0,n=72,o=false)=>A.mesh(new T.CylinderGeometry(a,b,l,n,1,o).rotateX(Math.PI/2),m,par,x,y,z);
+const corps=A.groupe(app);A.mesh(A.boite(3.3,1.5,.85,.14,8),noir,corps,0,-.08,0);A.mesh(A.boite(3.3,.42,.87,.14,8),chr,corps,0,.72,0);A.mesh(A.boite(3.3,.14,.87,.06,6),chr,corps,0,-.86,0);
+{const g=new T.CylinderGeometry(.36,.62,.42,4,1);g.rotateY(Math.PI/4);const p=A.mesh(g,chr,corps,0,1.08,0);p.scale.z=.8;A.mesh(A.boite(.44,.2,.06,.04),V(.75,'#27466e'),corps,0,1.06,.42)}
+A.mesh(new T.CylinderGeometry(.26,.26,.16,48),chr,corps,-1.18,1,0);A.mesh(new T.CylinderGeometry(.2,.2,.14,48),noir,corps,1.0,.99,0);const btn=A.mesh(new T.CylinderGeometry(.11,.11,.14,32),rouge,corps,1.38,1,.08);A.mesh(new T.SphereGeometry(.09,20,14),rouge,corps,-1.32,.62,.43).scale.z=.4;A.mesh(A.boite(.36,.2,.04,.03),V(.8,'#20354f'),corps,1.1,.66,.44);
+/* objectif : bagues et lentilles, chacune avec son écart une fois démontée */
+const pcs=[],pc=(z,d,f)=>{const g=A.groupe(app,0,-.1,z);f(g);pcs.push({g,z,d})};
+pc(.48,.35,g=>{cyz(.82,.86,.16,chr,0,g,0,0,72,false).material=chr});
+pc(.62,.8,g=>{cyz(.76,.78,.3,mat,0,g,0,0,72,true).material=A.mat('#0e0f12',{side:T.DoubleSide,roughness:.5});for(let i=0;i<40;i++){const a=i/40*6.283;A.mesh(new T.BoxGeometry(.05,.05,.2),mat,g,Math.cos(a)*.79,Math.sin(a)*.79,0).rotation.z=a}});
+const len=(r,e,k)=>g=>{const q=A.mesh(new T.SphereGeometry(r,48,24),V(.42,k),g);q.scale.z=e;q.castShadow=false;const t=A.mesh(new T.TorusGeometry(r,.025,12,72),chr,g)};
+pc(.6,1.5,len(.55,.16,'#a9cdff'));
+const irisG=new T.BufferGeometry(),NBL=8,NAr=8,ip=new Float32Array(NBL*(NAr+2)*3),ic=new Float32Array(NBL*(NAr+2)*3),ii=[];for(let b=0;b<NBL;b++)for(let k=0;k<NAr;k++){const o=b*(NAr+2);ii.push(o,o+k+1,o+k+2>o+NAr+1?o+NAr+1:o+k+2)}irisG.setAttribute('position',new T.BufferAttribute(ip,3));irisG.setAttribute('color',new T.BufferAttribute(ic,3));irisG.setIndex(ii);
+pc(.74,2.05,g=>{const m=new T.Mesh(irisG,new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.4,metalness:.5,envMapIntensity:.9}));m.frustumCulled=false;g.add(m);A.mesh(new T.TorusGeometry(.7,.04,14,80),chr,g)});
+function iris(o){const r=.035+.6*borne(o),R=.7,rot=-o*1.3;for(let b=0;b<NBL;b++){const an=i=>rot+i/NBL*Math.PI*2,q=b*(NAr+2),pt=i=>[Math.cos(an(i))*r,Math.sin(an(i))*r],sortie=i=>{const p=pt(i),a=pt(i-1);let dx=p[0]-a[0],dy=p[1]-a[1];const l=Math.hypot(dx,dy)||1;dx/=l;dy/=l;const k=p[0]*dx+p[1]*dy,t=-k+Math.sqrt(Math.max(0,k*k-(r*r-R*R)));return Math.atan2(p[1]+dy*t,p[0]+dx*t)};const v0=pt(b+1);let a0=sortie(b),a1=sortie(b+1);while(a1<a0)a1+=Math.PI*2;const pb=pt(b);
+  // lame : du sommet intérieur vers l'arc extérieur compris entre deux arêtes prolongées
+  ip.set([v0[0],v0[1],0],q*3);ip.set([pb[0],pb[1],0],(q+1)*3);for(let k=0;k<NAr;k++){const a=lerp(a0,a1,k/(NAr-1));ip.set([Math.cos(a)*R,Math.sin(a)*R,0],(q+2+k)*3)}const s=[.05,.16,.08,.2,.06,.17,.09,.22][b];for(let k=0;k<NAr+2;k++)ic.set([s*(k<2?1.5:1),s*(k<2?1.5:1),s*(k<2?1.6:1.08)],(q+k)*3)}
+ irisG.attributes.position.needsUpdate=irisG.attributes.color.needsUpdate=true;irisG.computeVertexNormals()}
+pc(.9,2.6,len(.5,.12,'#c5b4ff'));
+pc(.98,3.3,g=>{cyz(.72,.74,.44,mat,0,g,0,0,72,true).material=A.mat('#0e0f12',{side:T.DoubleSide,roughness:.5});A.mesh(new T.TorusGeometry(.73,.018,10,80),rouge,g,0,0,.02);for(let i=0;i<30;i++){const a=i/30*6.283;A.mesh(new T.BoxGeometry(.05,.07,.16),noir,g,Math.cos(a)*.74,Math.sin(a)*.74,-.08).rotation.z=a}});
+pc(1.14,4.2,g=>{const q=A.mesh(new T.SphereGeometry(.62,64,32),V(.34,'#8fb8ff'),g);q.scale.z=.24;q.castShadow=false;A.mesh(new T.TorusGeometry(.66,.05,16,80),chr,g)});
+/* nature morte */
+const nat=A.groupe(),bois=A.mat('#fff4f0',{roughness:.8});A.mesh(A.boite(2.7,.5,1.5,.03),A.mat('#e5182d',{roughness:.7}),nat,0,.25,0);A.mesh(A.boite(.95,.95,.95,.03),bois,nat,-.72,.98,-.15);
+const tour=(p,m,x,y,z,e=1)=>{const g=A.mesh(new T.LatheGeometry(new T.SplineCurve(p.map(q=>new T.Vector2(...q))).getPoints(60),64),m,nat,x,y,z);g.scale.setScalar(e);return g};
+tour([[0,0],[.3,.02],[.4,.24],[.34,.5],[.2,.72],[.13,.9],[.0,.98]],A.mat('#ffc928',{roughness:.42,clearcoat:.3}),.72,.5,.25,1);{const q=A.mesh(new T.CylinderGeometry(.018,.026,.26,10),A.mat('#5a3416'),nat,.74,1.55,.25);q.rotation.z=-.3}
+tour([[0,0],[.22,.01],[.36,.2],[.3,.52],[.12,.78],[.1,1.05],[.17,1.16],[.14,1.17],[.07,1.04]],A.mat('#1d4ed8',{clearcoat:1,roughness:.16,side:T.DoubleSide}),-.72,1.455,-.15,1);
+A.mesh(new T.SphereGeometry(.25,40,28),A.mat('#ff7a1a',{roughness:.5}),nat,.12,.75,.42);A.mesh(new T.SphereGeometry(.19,40,28),A.mat('#fff',{clearcoat:1,roughness:.08}),nat,1.12,.69,.5);
+for(let i=0;i<3;i++){const s=new T.CatmullRomCurve3([[0,0,0],[.05*(i-1),.5,0],[.32*(i-1),.95,.05]].map(q=>new T.Vector3(...q)));A.mesh(new T.TubeGeometry(s,20,.014,8),A.mat('#1f6b45'),nat,-.72,2.5,-.15);const f=A.groupe(nat,-.72+.32*(i-1),3.45,-.1),k=['#e5182d','#fff','#ff8fb0'][i];for(let j=0;j<6;j++){const p=A.mesh(new T.SphereGeometry(.11,20,14),A.mat(k,{roughness:.6}),f,Math.cos(j*1.047)*.12,Math.sin(j*1.047)*.12,.03);p.scale.z=.45}A.mesh(new T.SphereGeometry(.07,16,12),A.mat('#ffc928'),f,0,0,.08)}
+nat.children.forEach(o=>{if(o.position.y>=2.4)o.position.y-=.05});
+const fond=new T.Mesh(new T.PlaneGeometry(40,40),new T.ShadowMaterial({opacity:.22}));fond.position.z=-2.2;fond.receiveShadow=true;S.add(fond);const solN=new T.Mesh(new T.PlaneGeometry(40,40).rotateX(-Math.PI/2),new T.ShadowMaterial({opacity:.22}));solN.receiveShadow=true;S.add(solN);
+let px=innerWidth*.6,py=innerHeight*.4,vx=px,vy=py,touche=false,coup=0,prise=false,ou='',cadre=[0,0,1,1];
+const libre=e=>!A.horsUI(e)&&scrollY<A.d.limite;addEventListener('pointermove',e=>{if(libre(e)){px=e.clientX;py=e.clientY;touche=true}});addEventListener('click',e=>{if(libre(e)&&A.d.pos>2.6){px=e.clientX;py=e.clientY;declic()}});
+function declic(){coup=1;Son.bruit(2600,.03,.8,1.5);setTimeout(()=>Son.bruit(1500,.05,.6,1.5),75);if(A.d.pos>2.6)prise=true}$$('.declic').forEach(b=>b.onclick=declic);
+A.apres=()=>{if(!prise)return;prise=false;const r=A.R.getPixelRatio(),k=document.createElement('canvas');k.width=600;k.height=400;const x=k.getContext('2d');x.fillStyle=document.body.style.backgroundColor;x.fillRect(0,0,600,400);const [a,b,l,h]=cadre;x.drawImage(A.R.domElement,a*r,b*r,l*r,h*r,0,0,600,400);photos.unshift(k.toDataURL('image/jpeg',.86));photos.length=Math.min(6,photos.length);planche()};
+A.lancer((dt,s)=>{const b=calme?0:1,n=c.nat,k=calme?1:1-Math.exp(-dt*9);coup=Math.max(0,coup-dt*3.2);
+ app.visible=n<.97;app.scale.setScalar(Math.max(.001,1-n));nat.visible=n>.03;nat.scale.setScalar(Math.max(.001,n));P.rotation.y+=A.souris.x*.22*(1-n)*(1-c.zoom*.6)+(n>.5?A.souris.x*.12:0);P.rotation.x+=A.souris.y*.1*(1-n);
+ pcs.forEach((p,i)=>{p.g.position.z=p.z+c.ex*p.d;p.g.rotation.z=c.ex*Math.sin(s*.5+i)*.15*b;if(i>=4)p.g.visible=true});if(c.zoom>.5)pcs.forEach((p,i)=>{if(i>3)p.g.children.forEach(o=>{if(o.material.transparent)o.material.opacity=lerp(.34,.1,borne((c.zoom-.5)*2))})});else pcs.forEach((p,i)=>{if(i>3)p.g.children.forEach(o=>{if(o.material.transparent)o.material.opacity=.34})});
+ const o=lerp(c.iris,.02,Math.sin(coup*Math.PI));iris(o);btn.position.y=1-.06*Math.sin(coup*Math.PI);
+ const st=[16,11,8,5.6,4,2.8,2,1.8],f='f/'+String(st[Math.min(7,Math.floor(borne(c.iris)*7.99))]).replace('.',',');if(f!=ou)$('#ouv').textContent=ou=f;
+ if(!touche||n>.5&&A.d.petit&&!touche){const w=v2(c.x+Math.sin(s*.6)*.5*b,c.y+1.25*c.e);px=w[0];py=w[1]}vx=lerp(vx,px,k);vy=lerp(vy,py,k);
+ const l=Math.min(A.d.W*.62,Math.min(A.d.H*.66,380)*c.e*1.05),h=l/1.5;fin=A.d.pos>3.5,mx=fin&&!A.d.petit?A.d.W*.56:A.d.W,my=fin&&A.d.petit?A.d.H*.45:A.d.H;cadre=[borne(vx-l/2,0,Math.max(0,mx-l)),borne(vy-h/2,0,Math.max(0,my-h)),l,h];const vi=$('#viseur');vi.style.opacity=A.d.pos>2.6&&n>.6?1:0;vi.style.width=l+'px';vi.style.height=h+'px';vi.style.transform=`translate(${cadre[0]}px,${cadre[1]}px)`;$('#flash').style.opacity=coup>.72?(coup-.72)*(calme?1:3.2):0;
+ fond.visible=solN.visible=n>.5;solN.position.y=c.y;const lx=n>.5?(vx/A.d.W*2-1)*6:-3.5,ly=n>.5?lerp(7,2.4,borne(vy/A.d.H)):6.5;A.jour.position.set(c.x+lx-(n>.5?c.x*.4:0),ly,6);A.jour.target.position.set(c.x,n>.5?0:-.1,0);A.jour.intensity=2.5+coup*3});
+const vv=new THREE.Vector3;function v2(x,y){vv.set(x,y,0).project(A.cam);return[(vv.x+1)/2*A.d.W,(1-vv.y)/2*A.d.H]}
+}
+</script></body></html>
